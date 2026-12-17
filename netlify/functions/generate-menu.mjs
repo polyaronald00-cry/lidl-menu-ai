@@ -26,13 +26,8 @@ function parseCSV(text) {
   if (row.some(v => String(v).trim())) rows.push(row);
   return rows;
 }
-function findCol(headers, tests, excluded = []) {
-  const exact = headers.findIndex(h => tests.includes(norm(h)));
-  if (exact >= 0) return exact;
-  return headers.findIndex(h =>
-    tests.some(t => norm(h).includes(t)) &&
-    !excluded.some(x => norm(h).includes(x))
-  );
+function findCol(headers, tests) {
+  return headers.findIndex(h => tests.some(t => norm(h).includes(t)));
 }
 function num(v) {
   const s = String(v || "").replace(/\s/g, "").replace(/[Ft]/gi, "").replace(",", ".");
@@ -43,28 +38,40 @@ function productRows(csv) {
   const rows = parseCSV(csv);
   if (rows.length < 2) throw new Error("Az árlista üres vagy nem olvasható.");
   const h = rows[0].map(norm);
-  const chainCol = findCol(h, ["lanc", "kereskedo", "uzletlanc", "bolt"]);
-  const nameCol = findCol(h, ["termek", "termek neve", "megnevezes", "nev"], ["id", "azonosito", "kod", "cikkszam", "ean", "vonalkod"]);
-  const packCol = findCol(h, ["kiszereles", "meret", "mennyiseg"]);
-  const minCol = findCol(h, ["legalacsonyabb", "minimum", "min_ar", "min ar"]);
-  const maxCol = findCol(h, ["legmagasabb", "maximum", "max_ar", "max ar"]);
-  const unitCol = findCol(h, ["egyseg", "unit"]);
-  if ([chainCol, nameCol, minCol, maxCol].some(i => i < 0)) {
-    throw new Error("Az Árnyom CSV oszlopai megváltoztak; az árlista automatikus feldolgozása leállt, hogy ne mutasson téves árakat.");
+  const col = name => h.indexOf(name);
+  const chainCol = col("lanc");
+  const nameCol = col("termek");
+  const unitCol = col("egyseg");
+  const packCol = col("kiszereles");
+  const minCol = col("min_ar_ft");
+  const maxCol = col("max_ar_ft");
+  const minUnitCol = col("min_egysegar_ft");
+  const maxUnitCol = col("max_egysegar_ft");
+  if ([chainCol,nameCol,unitCol,packCol,minCol,maxCol,minUnitCol,maxUnitCol].some(i => i < 0)) {
+    throw new Error("Az Árnyom CSV várt oszlopai nem találhatók. A program nem fog találgatni.");
   }
   const out = [];
   for (const r of rows.slice(1)) {
     if (!norm(r[chainCol]).includes("lidl")) continue;
     const name = String(r[nameCol] || "").trim();
-    const low = num(r[minCol]), high = num(r[maxCol]);
-    if (!name || !low || !high || high < low) continue;
-    const unit = unitCol >= 0 ? String(r[unitCol] || "").trim() : "";
-    const pack = packCol >= 0 ? String(r[packCol] || "").trim() : "";
+    const unit = String(r[unitCol] || "").trim().toLowerCase();
+    const packSize = num(r[packCol]);
+    const packageMin = num(r[minCol]), packageMax = num(r[maxCol]);
+    const unitMin = num(r[minUnitCol]), unitMax = num(r[maxUnitCol]);
+    if (!name || !unit || !packageMin || !packageMax || packageMax < packageMin) continue;
+    // kg/l termékeknél az egységár a kg/l alapú mennyiségi számításhoz kell.
+    // db/csomag jellegű tételeknél a csomagárat használjuk.
+    const perUnit = (unit === "kg" || unit === "l") && unitMin && unitMax;
     out.push({
       id: `lidl-${out.length + 1}`,
-      name, pack, unit,
-      minPrice: low, maxPrice: high,
-      label: pack ? `${pack} ${unit}` : unit
+      name,
+      unit,
+      packSize: packSize || null,
+      priceMin: perUnit ? unitMin : packageMin,
+      priceMax: perUnit ? unitMax : packageMax,
+      priceBasis: perUnit ? `Ft/${unit}` : "Ft/db",
+      packageMin,
+      packageMax
     });
   }
   if (!out.length) throw new Error("A napi CSV-ben nem találtam feldolgozható Lidl-termékeket.");
@@ -108,7 +115,9 @@ Kerülendő: ${String(body.avoid || "nincs").slice(0,160)}.
 
 SZIGORÚ: kizárólag az alábbi Lidl árkatalógusban szereplő termékeket használd.
 Más alapanyagot ne adj hozzá, és ne találj ki terméket vagy árat.
-A catalogId-t pontosan másold át. A quantity a megadott egységben értendő.
+A catalogId-t pontosan másold át. A quantity a katalógusban megadott unit (kg, l vagy db) egységben értendő.
+Ne add hozzá a kiszerelés méretét a mennyiséghez.
+Az árak egységárak: kg/l esetén Ft/kg vagy Ft/l, darabos terméknél Ft/db.
 A termékeknél az alsó és felső ár közötti intervallumot használd.
 Ha nincs elegendő alapanyag, jelezd a JSON "error" mezőben.
 KATALÓGUS:
@@ -151,9 +160,10 @@ Pontosan ${mealsPerDay} étkezés legyen.`;
       const q = Number(item.quantity);
       if (!p || !Number.isFinite(q) || q <= 0) throw new Error("Az AI nem a katalógusból választott terméket. Próbáld újra.");
       return {
-        name: p.name, quantity: `${q} ${p.label || p.unit || "egység"}`,
-        priceMin: Math.round(p.minPrice * q),
-        priceMax: Math.round(p.maxPrice * q),
+        name: p.name,
+        quantity: `${q.toLocaleString("hu-HU")} ${p.unit}`,
+        priceMin: Math.round(p.priceMin * q),
+        priceMax: Math.round(p.priceMax * q),
         priceStatus: "verified",
         source: "Árnyom – GVH Árfigyelő napi adat",
         checked: false
