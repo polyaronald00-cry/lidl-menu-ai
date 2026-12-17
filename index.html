@@ -78,7 +78,7 @@ async function generateMenu(forceCheap=false){
    const recentMeals=[...mealHistory,...plan.flatMap(d=>(d.meals||[]).map(m=>m.name))].slice(-80);
    const soupDay = cfg.soupChoice === "one" ? i === Math.floor(days/2) : cfg.soupChoice === "two" ? (i === Math.floor(days/3) || i === Math.floor(2*days/3)) : false;
    const requestCfg={...cfg,budget:forceCheap?Math.round(dailyBudget*.8):dailyBudget,days:1,dayName:names[i],pref:forceCheap?"cheap":cfg.pref,forceCheap,recentMeals,addSoup:soupDay};
-   const res=await fetch("/.netlify/functions/generate-menu",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(requestCfg)});
+   const res=await fetch("/api/generate-menu",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(requestCfg)});
    const data=await res.json();if(!res.ok)throw new Error(data.error||"A menü generálása nem sikerült.");
    plan.push(...data.plan);
    for(const item of data.shopping||[]){

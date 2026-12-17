@@ -1,0 +1,24 @@
+SZÜTYŐ – CLOUDFLARE PAGES VERZIÓ
+
+A csomag a meglévő Szütyő webalkalmazás Cloudflare Pages-re előkészített változata.
+
+Fontos:
+- A menütervező API útvonala: /api/generate-menu
+- A szerveroldali funkció helye: functions/api/generate-menu.js
+- Az OpenAI-kulcsot nem szabad a fájlokba írni vagy nyilvánosságra hozni.
+- A Cloudflare Pages projektben később Environment variable-ként kell beállítani:
+  OPENAI_API_KEY = a saját OpenAI API-kulcsod
+- A változót a Cloudflare Pages projekt Settings > Variables and Secrets részén,
+  Production környezethez kell hozzáadni. Secretként kezeld.
+
+Telepítési beállítások a Cloudflare Pages Git-integrációjánál:
+- Project name: szutyo
+- Production branch: main
+- Framework preset: None
+- Build command: üres
+- Build output directory: /
+  Ha a Cloudflare nem fogadja el a / értéket, használd ezt: .
+- Root directory: üres (repo gyökér)
+
+Ne telepítsd a régi, Netlify-specifikus csomagot; ezt a ZIP-et töltsd fel a GitHub-tárolóba
+a meglévő fájlok cseréjével, majd indítsd a Cloudflare Pages telepítést.
