@@ -1,10 +1,21 @@
 <!doctype html>
 <html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#176b3a"><title>Lidl Menütervező AI</title>
+<meta name="theme-color" content="#ff7900">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Szütyő">
+<title>Szütyő – okos menütervező</title>
 <style>
 :root{--g:#176b3a;--bg:#f4f7f4;--ink:#17231b;--muted:#66736a;--line:#e2e9e3}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui}header{background:var(--g);color:#fff;padding:22px 18px;border-radius:0 0 22px 22px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;font-size:13px;opacity:.85}main{max-width:720px;margin:auto;padding:14px 14px 42px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.muted,small{color:var(--muted)}label{display:block;font-size:13px;color:var(--muted);margin:8px 0 5px}input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}button{border:0;border-radius:11px;padding:12px 14px;font:600 14px system-ui;cursor:pointer}.primary{background:var(--g);color:white}.secondary{background:white;border:1px solid var(--g);color:var(--g)}button:disabled{opacity:.55;cursor:wait}.tabs{display:flex;gap:8px;margin:14px 0}.tabs button{flex:1;background:#fff;border:1px solid var(--line)}.tabs button.active{background:var(--g);color:#fff}.day{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin:9px 0}.day h3{margin:0 0 8px}.meal{padding:8px 0;border-top:1px solid var(--line);font-size:14px}.meal b{color:var(--g);display:block;font-size:12px;margin-bottom:3px}.ingredient{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line)}.ingredient input{width:19px;height:19px;accent-color:var(--g)}.ingredient span{flex:1}.price{font-variant-numeric:tabular-nums;font-weight:650}.bar{height:9px;border-radius:9px;background:#e8eee9;overflow:hidden;margin-top:8px}.bar>span{display:block;height:100%;width:0;transition:width .2s}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}.hint{font-size:12px;line-height:1.45;color:var(--muted)}.hidden{display:none!important}.status{font-size:13px;padding:10px;border-radius:10px;background:#eef5ef;margin-top:10px}.error{background:#fff0ee;color:#8b2c20}.recipeNote{color:var(--muted);font-size:13px}.budget-box{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fff}.budget-box.good{background:#eef8f0;border-color:#b8dfc1}.budget-box.warn{background:#fff8e7;border-color:#f0d48b}.budget-box.over{background:#fff0ee;border-color:#e9b5ae}.budget-title{font-weight:700}.budget-box.good .budget-title{color:#176b3a}.budget-box.warn .budget-title{color:#8a5a00}.budget-box.over .budget-title{color:#a52e22}.budget-actions{margin-top:10px;width:100%}details.card{padding:12px}details summary{cursor:pointer;padding:3px 0}details[open] summary{margin-bottom:8px}
+
+.brand-header{display:flex;align-items:center;gap:13px;background:#ff7900;color:#171717;padding:14px 18px;border-radius:0 0 22px 22px}
+.brand-logo{width:64px;height:64px;object-fit:cover;border-radius:15px;background:#fff8ed;flex:none}
+.brand-header h1{margin:0;font-size:25px;line-height:1.15}
+.brand-header p{margin:4px 0 0;font-size:13px;opacity:.9}
 </style></head><body>
-<header><h1>Lidl Menütervező AI</h1><p>Heti menü és bevásárlólista · napi Lidl árintervallummal</p></header>
+<header class="brand-header"><img class="brand-logo" src="/icon-512.png" alt="Szütyő logó"><div><h1>Szütyő</h1><p>Okos menütervező a mindennapokra</p></div></header>
 <main><div class="card">
 <div class="stats"><div><small>Heti keret</small><h2 id="budgetLabel">25 000 Ft</h2></div><div><small>Árintervallum</small><h2 id="costLabel">–</h2></div></div>
 <label for="budget">Heti költségkeret (Ft)</label><input id="budget" type="number" min="5000" step="1000" value="25000">
@@ -90,4 +101,5 @@ document.getElementById("budget").oninput=render;
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("menu").classList.toggle("hidden",b.dataset.tab!=="menu");document.getElementById("shop").classList.toggle("hidden",b.dataset.tab!=="shop")});
 document.getElementById("save").onclick=()=>{save();status("Mentve ezen a készüléken.")};
 const old=JSON.parse(localStorage.getItem("lidl-ai-data")||"null");if(old){if(old.settings)Object.entries(old.settings).forEach(([k,v])=>{const el=document.getElementById(k);if(el)el.value=v});plan=old.plan||[];shopping=old.shopping||[];mealHistory=old.mealHistory||((old.plan||[]).flatMap(d=>(d.meals||[]).map(m=>m.name)));render()}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}
 </script></body></html>
