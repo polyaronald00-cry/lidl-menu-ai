@@ -26,8 +26,14 @@ function parseCSV(text) {
   if (row.some(v => String(v).trim())) rows.push(row);
   return rows;
 }
-function findCol(headers, tests) {
-  return headers.findIndex(h => tests.some(t => norm(h).includes(t)));
+function findCol(headers, tests, excluded = []) {
+  // Először a pontos, névmezőre utaló fejléceket keressük.
+  const exact = headers.findIndex(h => tests.includes(norm(h)));
+  if (exact >= 0) return exact;
+  return headers.findIndex(h =>
+    tests.some(t => norm(h).includes(t)) &&
+    !excluded.some(x => norm(h).includes(x))
+  );
 }
 function num(v) {
   const s = String(v || "").replace(/\s/g, "").replace(/[Ft]/gi, "").replace(",", ".");
@@ -39,7 +45,11 @@ function productRows(csv) {
   if (rows.length < 2) throw new Error("Az árlista üres vagy nem olvasható.");
   const h = rows[0].map(norm);
   const chainCol = findCol(h, ["lanc", "kereskedo", "uzletlanc", "bolt"]);
-  const nameCol = findCol(h, ["termek", "megnevezes", "nev"]);
+  const nameCol = findCol(
+    h,
+    ["termek neve", "termeknev", "megnevezes", "termek megnevezese", "nev"],
+    ["id", "azonosito", "kod", "cikkszam", "ean", "vonalkod"]
+  );
   const packCol = findCol(h, ["kiszereles", "meret", "mennyiseg"]);
   const minCol = findCol(h, ["legalacsonyabb", "minimum", "min_ar", "min ar"]);
   const maxCol = findCol(h, ["legmagasabb", "maximum", "max_ar", "max ar"]);
@@ -51,15 +61,17 @@ function productRows(csv) {
   for (const r of rows.slice(1)) {
     if (!norm(r[chainCol]).includes("lidl")) continue;
     const name = String(r[nameCol] || "").trim();
+    // Védőellenőrzés: cikkszám/azonosító soha ne jelenhessen meg terméknévként.
+    if (!name || /^(lidl[-_])?\d{5,}$/i.test(name) || /^(termek[-_]?id|id|azonosito|cikkszam)$/i.test(norm(name))) continue;
     const low = num(r[minCol]), high = num(r[maxCol]);
-    if (!name || !low || !high || high < low) continue;
+    if (!low || !high || high < low) continue;
     const unit = unitCol >= 0 ? String(r[unitCol] || "").trim() : "";
     const pack = packCol >= 0 ? String(r[packCol] || "").trim() : "";
     out.push({
       id: `lidl-${out.length + 1}`,
       name, pack, unit,
       minPrice: low, maxPrice: high,
-      label: [pack, unit].filter(Boolean).join(" · ")
+      label: pack || unit || "kiszerelés nincs megadva"
     });
   }
   if (!out.length) throw new Error("A napi CSV-ben nem találtam feldolgozható Lidl-termékeket.");
