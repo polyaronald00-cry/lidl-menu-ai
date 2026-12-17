@@ -1,0 +1,15 @@
+Lidl Menütervező AI – Netlify telepítés
+
+FONTOS: Az OpenAI API-kulcsot SOHA ne írd be az index.html fájlba, és ne küldd el chatben.
+
+1. Ezt a teljes projektmappát GitHub-repozitóriumba kell feltölteni, majd Netlify-ban a GitHub-repozitóriumot csatlakoztatni. A sima Netlify Drop statikus feltöltése önmagában nem telepíti a Netlify Functiont.
+2. Netlify: Site configuration / Project configuration -> Environment variables -> Add a variable.
+   Key: OPENAI_API_KEY
+   Value: a saját OpenAI API-kulcsod
+   A változó a Functions runtime számára legyen elérhető.
+3. Indíts új deployt.
+4. Nyisd meg az oldalt, add meg a keretet, majd nyomd meg az „AI heti menü készítése” gombot.
+
+Az OpenAI API használata külön számlázódik, nem része automatikusan a ChatGPT-előfizetésnek.
+
+Az alkalmazásban külön beállítható a személyek száma (1–8 fő), a napok száma (1–7 nap) és a napi étkezések száma (1–5 étkezés). Ezeket az AI a generáláskor figyelembe veszi.

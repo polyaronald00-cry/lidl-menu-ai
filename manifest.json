@@ -1,0 +1,8 @@
+{
+  "name": "Lidl Menütervező AI",
+  "short_name": "Lidl Menü",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f7f4",
+  "theme_color": "#176b3a"
+}
