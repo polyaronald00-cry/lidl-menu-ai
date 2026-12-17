@@ -1,87 +1,64 @@
 <!doctype html>
 <html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#176b3a"><link rel="manifest" href="manifest.json"><title>Lidl Menütervező AI</title>
+<meta name="theme-color" content="#176b3a"><title>Lidl Menütervező AI</title>
 <style>
 :root{--g:#176b3a;--bg:#f4f7f4;--ink:#17231b;--muted:#66736a;--line:#e2e9e3}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui}header{background:var(--g);color:#fff;padding:22px 18px;border-radius:0 0 22px 22px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;font-size:13px;opacity:.85}main{max-width:720px;margin:auto;padding:14px 14px 42px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.muted,small{color:var(--muted)}label{display:block;font-size:13px;color:var(--muted);margin:8px 0 5px}input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}button{border:0;border-radius:11px;padding:12px 14px;font:600 14px system-ui;cursor:pointer}.primary{background:var(--g);color:white}.secondary{background:white;border:1px solid var(--g);color:var(--g)}.tabs{display:flex;gap:8px;margin:14px 0}.tabs button{flex:1;background:#fff;border:1px solid var(--line)}.tabs button.active{background:var(--g);color:#fff}.day{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin:9px 0}.day h3{margin:0 0 8px}.meal{padding:8px 0;border-top:1px solid var(--line);font-size:14px}.meal b{color:var(--g);display:block;font-size:12px;margin-bottom:3px}.ingredient{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line)}.ingredient input{width:19px;height:19px;accent-color:var(--g)}.ingredient span{flex:1}.price{font-variant-numeric:tabular-nums;font-weight:650}.bar{height:8px;border-radius:9px;background:#e8eee9;overflow:hidden}.bar>span{display:block;height:100%;background:#279455;width:0}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}.hint{font-size:12px;line-height:1.45;color:var(--muted)}.hidden{display:none!important}.status{font-size:13px;padding:10px;border-radius:10px;background:#eef5ef;margin-top:10px}.error{background:#fff0ee;color:#8b2c20}.recipeNote{color:var(--muted);font-size:13px}
-</style></head>
-<body><header><h1>🛒 Lidl Menütervező AI</h1><p>Személyre szabott heti menü és bevásárlólista · 2 fő</p></header>
-<main>
-<div class="card">
- <div class="stats"><div><small>Heti keret</small><h2 id="budgetLabel" style="margin:3px 0">25 000 Ft</h2></div><div><small>Ellenőrzött árú tételek összege</small><h2 id="costLabel" style="margin:3px 0">–</h2></div></div>
- <label for="budget">Heti költségkeret (Ft)</label><input id="budget" type="number" min="5000" step="1000" value="25000">
- <div class="row"><div><label for="people">Hány főre?</label><select id="people"><option value="1">1 fő</option><option value="2" selected>2 fő</option><option value="3">3 fő</option><option value="4">4 fő</option><option value="5">5 fő</option><option value="6">6 fő</option><option value="8">8 fő</option></select></div><div><label for="days">Hány napra?</label><select id="days"><option value="1">1 nap</option><option value="2">2 nap</option><option value="3">3 nap</option><option value="4">4 nap</option><option value="5">5 nap</option><option value="6">6 nap</option><option value="7" selected>7 nap</option></select></div></div>
- <div class="row"><div><label for="mealsPerDay">Étkezések naponta</label><select id="mealsPerDay"><option value="1">1 étkezés</option><option value="2">2 étkezés</option><option value="3" selected>3 étkezés</option><option value="4">4 étkezés</option><option value="5">5 étkezés</option></select></div><div><label for="pref">Ételstílus</label><select id="pref"><option value="all">Mindenféle, változatos</option><option value="meat">Többségében húsos</option><option value="light">Könnyebb, zöldséges</option><option value="cheap">Pénztárcabarát</option></select></div></div>
- <label for="priority">Fő szempont</label><select id="priority"><option value="variety">Változatosság</option><option value="quick">Gyors elkészítés</option><option value="leftovers">Többnapos adagok, kevesebb főzés</option></select>
- <label for="avoid">Mit ne tegyen a menübe? (opcionális)</label><input id="avoid" placeholder="pl. gomba, hal, brokkoli">
- <button class="primary" id="generate" style="width:100%;margin-top:13px">✨ AI heti menü készítése</button>
- <div id="status" class="status">Az AI-menügeneráláshoz a Netlify szerveren be kell állítani az OpenAI API-kulcsot.</div>
- <p class="hint">A generálás AI-hívást használ, amelynek lehet API-költsége. A Lidl árai csak becslések, nem élő bolti árak.</p>
+</style></head><body>
+<header><h1>Lidl Menütervező AI</h1><p>Heti menü és bevásárlólista · napi Lidl árintervallummal</p></header>
+<main><div class="card">
+<div class="stats"><div><small>Heti keret</small><h2 id="budgetLabel">25 000 Ft</h2></div><div><small>Árintervallum</small><h2 id="costLabel">–</h2></div></div>
+<label for="budget">Heti költségkeret (Ft)</label><input id="budget" type="number" min="5000" step="1000" value="25000">
+<div class="row"><div><label for="people">Hány főre?</label><select id="people"><option value="1">1 fő</option><option value="2" selected>2 fő</option><option value="3">3 fő</option><option value="4">4 fő</option><option value="5">5 fő</option><option value="6">6 fő</option><option value="8">8 fő</option></select></div><div><label for="days">Hány napra?</label><select id="days"><option value="1">1 nap</option><option value="2">2 nap</option><option value="3">3 nap</option><option value="4">4 nap</option><option value="5">5 nap</option><option value="6">6 nap</option><option value="7" selected>7 nap</option></select></div></div>
+<div class="row"><div><label for="mealsPerDay">Étkezések naponta</label><select id="mealsPerDay"><option value="1">1 étkezés</option><option value="2">2 étkezés</option><option value="3" selected>3 étkezés</option><option value="4">4 étkezés</option><option value="5">5 étkezés</option></select></div><div><label for="pref">Ételstílus</label><select id="pref"><option value="all">Változatos</option><option value="meat">Többségében húsos</option><option value="light">Könnyebb, zöldséges</option><option value="cheap">Pénztárcabarát</option></select></div></div>
+<label for="priority">Fő szempont</label><select id="priority"><option value="variety">Változatosság</option><option value="quick">Gyors elkészítés</option><option value="leftovers">Maradékmentés</option></select>
+<label for="avoid">Mit ne tegyen a menübe?</label><input id="avoid" placeholder="pl. gomba, hal, brokkoli">
+<button class="primary" id="generate" style="width:100%;margin-top:13px">AI heti menü készítése</button>
+<div id="status" class="status">Az árak naponta frissülő Árnyom/GVH Árfigyelő adatokból töltődnek be.</div>
+<p class="hint">A számítás a Lidl-lánc jelentett legalacsonyabb és legmagasabb bolti árai közötti intervallumot mutatja. Nem garantálja a gyomaendrődi üzlet konkrét polcárát vagy készletét.</p>
 </div>
-<div class="tabs"><button class="active" data-tab="menu">Heti menü</button><button data-tab="shop">Bevásárlólista</button><button data-tab="prices">Lidl árak</button></div>
-<section id="menu"><div class="card"><b>Még nincs heti menü.</b><p class="hint">Állítsd be a keretet, majd válaszd az AI heti menü készítése gombot.</p></div></section>
-<section id="shop" class="hidden"><div class="card">A bevásárlólista a menü elkészítése után jelenik meg.</div></section>
-<section id="prices" class="hidden"><div class="card"><h3 style="margin-top:0">Gyomaendrődi Lidl – árfigyelő</h3><p class="hint">Az alábbi ellenőrzött tételek a 2026.12.17–12.23. közötti országos akciós újság nyilvános kivonatából származnak. Nem garantált, hogy minden termék minden üzletben készleten van. Lidl Plus-kedvezményeket nem számolunk.</p><div id="priceMeta" class="status"></div><div id="priceList"></div><p class="hint">A menügenerálás csak az alábbi ellenőrzött újságárakat számolja bele. Más alapanyagoknál az ár „nincs ellenőrzött ár” jelzést kap, és nem kerül be a végösszegbe.</p><p class="hint">Forrás: <a href="https://akciokozpont.hu/lidl-akcios-ujsag-2026-51-het/" target="_blank" rel="noopener">51. heti Lidl akciós újság (2026.12.17–12.23.)</a></p></div></section>
-<div class="card"><button class="secondary" id="save" style="width:100%">Menü és pipák mentése</button><p class="hint">A menü, a pipák és a beállítások ezen a készüléken tárolódnak.</p></div>
-</main>
+<div class="tabs"><button class="active" data-tab="menu">Heti menü</button><button data-tab="shop">Bevásárlólista</button></div>
+<section id="menu"><div class="card">Még nincs heti menü.</div></section><section id="shop" class="hidden"><div class="card">A bevásárlólista a menü elkészítése után jelenik meg.</div></section>
+<div class="card"><button class="secondary" id="save" style="width:100%">Menü és pipák mentése</button></div></main>
 <script>
-const priceCatalog = [
- {name:"Pilos trappista sajt",price:1849,unit:"Ft/kg",valid:"2026.12.17–12.23.",kind:"Országos újságár",note:"Lidl Plus nélkül",source:"Lidl heti újság"},
- {name:"Mandarin",price:499,unit:"Ft/kg",valid:"2026.12.17–12.20.",kind:"Akciós ár",note:"Lidl Plus nélkül",source:"Lidl heti újság"},
- {name:"Datolyaparadicsom (500 g)",price:599,unit:"Ft/csomag",valid:"2026.12.17–12.20.",kind:"Akciós ár",note:"Lidl Plus nélkül",source:"Lidl heti újság"},
- {name:"Bio citrom (750 g)",price:699,unit:"Ft/csomag",valid:"2026.12.17–12.20.",kind:"Akciós ár",note:"Lidl Plus nélkül",source:"Lidl heti újság"},
- {name:"Vörös káposzta",price:219,unit:"Ft/kg",valid:"2026.12.17–12.20.",kind:"Akciós ár",note:"Lidl Plus nélkül",source:"Lidl heti újság"},
- {name:"Bejgli (300 g)",price:499,unit:"Ft/db",valid:"2026.12.17–12.23.",kind:"Akciós ár",note:"Lidl Plus nélkül",source:"Lidl heti újság"},
- {name:"Chef Select gesztenyepüré (250 g)",price:599,unit:"Ft/csomag",valid:"2026.12.17–12.23.",kind:"Akciós ár",note:"Lidl Plus nélkül",source:"Lidl heti újság"}
-];
 let plan=[], shopping=[];
 const fmt=n=>Math.round(Number(n)||0).toLocaleString("hu-HU")+" Ft";
 const status=(msg,err=false)=>{const e=document.getElementById("status");e.textContent=msg;e.className="status"+(err?" error":"")};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function settings(){return {budget:document.getElementById("budget").value,people:document.getElementById("people").value,days:document.getElementById("days").value,mealsPerDay:document.getElementById("mealsPerDay").value,pref:document.getElementById("pref").value,priority:document.getElementById("priority").value,avoid:document.getElementById("avoid").value}}
 function save(){localStorage.setItem("lidl-ai-data",JSON.stringify({plan,shopping,settings:settings()}))}
-function renderPrices(){
- const meta=document.getElementById("priceMeta");
- meta.textContent="Utolsó adatfrissítés: 2026. december 17. · Érvényesség: termékenként feltüntetve · Hely: Gyomaendrőd (országos Lidl-ajánlatok)";
- document.getElementById("priceList").innerHTML=priceCatalog.map(x=>`<div class="ingredient"><span><b>${esc(x.name)}</b><br><small>${esc(x.kind)} · ${esc(x.valid)} · ${esc(x.note)}</small></span><b class="price">${fmt(x.price)}<br><small>${esc(x.unit)}</small></b></div>`).join("");
-}
-function priceMatch(item){
- const n=String(item.name||"").toLocaleLowerCase("hu-HU");
- return priceCatalog.find(x=>n.includes(x.name.toLocaleLowerCase("hu-HU"))||x.name.toLocaleLowerCase("hu-HU").includes(n));
-}
 function render(){
- const total=shopping.reduce((s,x)=>s+(x.priceStatus==="verified"?(+x.price||0):0),0), missing=shopping.filter(x=>x.priceStatus!=="verified").length, budget=+document.getElementById("budget").value||25000;
- document.getElementById("budgetLabel").textContent=fmt(budget);document.getElementById("costLabel").textContent=fmt(total);
- document.getElementById("menu").innerHTML=plan.length?plan.map(d=>`<div class="day"><h3>${esc(d.day)}</h3>${d.meals.map(m=>`<div class="meal"><b>${esc(m.type)}</b><strong>${esc(m.name)}</strong><div class="recipeNote">${esc(m.description||"")}</div><div class="recipeNote">Elkészítés: ${esc(m.instructions||"")}</div></div>`).join("")}</div>`).join(""):'<div class="card">Még nincs heti menü.</div>';
- document.getElementById("shop").innerHTML=shopping.length?`<div class="card"><div class="stats"><div><small>Ellenőrzött árú tételek összege</small><h2>${fmt(total)}</h2></div><div><small>Heti keret</small><h2>${fmt(budget)}</h2></div></div><div class="bar"><span style="width:${Math.min(100,total/budget*100)}%"></span></div><p class="hint">${missing?missing+" tételhez nincs ellenőrzött ár; ezek nem szerepelnek az összegben. ":""}${total>budget?"Az ellenőrzött árú tételek összege meghaladja a keretet; módosíts a menün vagy a kereten.":"Ez csak az ellenőrzött árú tételek részösszege; a hiányzó árú termékek miatt nem teljes kosár-végösszeg."}</p></div>`+shopping.map((x,i)=>`<div class="ingredient"><input type="checkbox" ${x.checked?"checked":""} data-i="${i}"><span>${esc(x.name)} <small>(${esc(x.quantity||"")})</small></span><b class="price">${x.price==null?"Nincs ár":fmt(x.price)}<br><small>${x.priceStatus==="verified"?"Ellenőrzött újságár · "+esc(x.valid):"Nincs ellenőrzött ár – nincs beleszámítva"}</small></b></div>`).join(""):'<div class="card">A bevásárlólista a menü elkészítése után jelenik meg.</div>';
+ const min=shopping.reduce((s,x)=>s+(x.priceStatus==="verified"?(+x.priceMin||0):0),0);
+ const max=shopping.reduce((s,x)=>s+(x.priceStatus==="verified"?(+x.priceMax||0):0),0);
+ const budget=+document.getElementById("budget").value||25000;
+ document.getElementById("budgetLabel").textContent=fmt(budget);
+ document.getElementById("costLabel").textContent=shopping.length?`${fmt(min)}–${fmt(max)}`:"–";
+ document.getElementById("menu").innerHTML=plan.length?plan.map(d=>`<div class="day"><h3>${esc(d.day)}</h3>${(d.meals||[]).map(m=>`<div class="meal"><b>${esc(m.type)}</b><strong>${esc(m.name)}</strong><div class="recipeNote">${esc(m.description||"")}</div><div class="recipeNote">Elkészítés: ${esc(m.instructions||"")}</div></div>`).join("")}</div>`).join(""):'<div class="card">Még nincs heti menü.</div>';
+ document.getElementById("shop").innerHTML=shopping.length?`<div class="card"><div class="stats"><div><small>Alsó becslés a jelentett minimumokkal</small><h2>${fmt(min)}</h2></div><div><small>Felső becslés a jelentett maximumokkal</small><h2>${fmt(max)}</h2></div></div><p class="hint">A kosár a kiválasztott termékek és mennyiségek alapján számol. A két érték az üzletek közötti árkülönbséget mutatja.</p></div>`+shopping.map((x,i)=>`<div class="ingredient"><input type="checkbox" ${x.checked?"checked":""} data-i="${i}"><span>${esc(x.name)} <small>(${esc(x.quantity||"")})</small></span><b class="price">${fmt(x.priceMin)}–${fmt(x.priceMax)}<br><small>Árnyom / GVH Árfigyelő</small></b></div>`).join(""):'<div class="card">A bevásárlólista a menü elkészítése után jelenik meg.</div>';
  document.querySelectorAll("#shop input").forEach(cb=>cb.onchange=()=>{shopping[+cb.dataset.i].checked=cb.checked;save()});
 }
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 document.getElementById("generate").onclick=async()=>{
- const btn=document.getElementById("generate"), cfg=settings(), days=Math.max(1,Math.min(7,Number(cfg.days)||7));
- const dayNames=["Hétfő","Kedd","Szerda","Csütörtök","Péntek","Szombat","Vasárnap"];
+ const btn=document.getElementById("generate"),cfg=settings(),days=Math.max(1,Math.min(7,Number(cfg.days)||7));
+ const names=["Hétfő","Kedd","Szerda","Csütörtök","Péntek","Szombat","Vasárnap"];
  btn.disabled=true;plan=[];shopping=[];render();
  try{
   for(let i=0;i<days;i++){
-   btn.textContent=`⏳ ${i+1}/${days}. nap készül…`;
-   status(`A heti menü készül: ${i+1}/${days}. nap. Kérlek, hagyd nyitva az oldalt.`);
-   const daily={...cfg,verifiedCatalog:priceCatalog.map(({name,price,unit,valid})=>({name,price,unit,valid})),strictVerifiedPrices:true,budget:Math.round((Number(cfg.budget)||25000)/days),days:1,dayName:dayNames[i]};
-   const res=await fetch("/.netlify/functions/generate-menu",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(daily)});
-   const data=await res.json();if(!res.ok)throw new Error(data.error||`${i+1}. nap generálása nem sikerült.`);
+   btn.textContent=`${i+1}/${days}. nap készül…`;status(`Napi Lidl árlista betöltése és ${i+1}/${days}. nap generálása…`);
+   const res=await fetch("/.netlify/functions/generate-menu",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...cfg,budget:Math.round((Number(cfg.budget)||25000)/days),days:1,dayName:names[i]})});
+   const data=await res.json();if(!res.ok)throw new Error(data.error||"A menü generálása nem sikerült.");
    plan.push(...data.plan);
    for(const item of data.shopping||[]){
-    const key=String(item.name||"").trim().toLocaleLowerCase("hu-HU");
-    const existing=shopping.find(x=>String(x.name||"").trim().toLocaleLowerCase("hu-HU")===key);
-    if(existing){existing.quantity=[existing.quantity,item.quantity].filter(Boolean).join(" + ");existing.price=(Number(existing.price)||0)+(Number(item.price)||0);}
-    else { const match=priceCatalog.find(x=>String(item.name||"").toLocaleLowerCase("hu-HU").includes(x.name.toLocaleLowerCase("hu-HU")) || x.name.toLocaleLowerCase("hu-HU").includes(String(item.name||"").toLocaleLowerCase("hu-HU"))); shopping.push({...item,price:match?match.price:null,priceStatus:match?"verified":"unverified",valid:match?.valid||null,checked:false}); }
+    const key=item.name.toLocaleLowerCase("hu-HU");
+    const old=shopping.find(x=>x.name.toLocaleLowerCase("hu-HU")===key);
+    if(old){old.quantity+=" + "+item.quantity;old.priceMin+=item.priceMin;old.priceMax+=item.priceMax;}
+    else shopping.push({...item,checked:false});
    }
    render();
   }
-  save();render();status(`Elkészült a teljes ${days} napos AI-menü és a bevásárlólista.`);
- }catch(e){save();render();status(e.message+" A már elkészült napok megmaradtak. A gombbal újra próbálhatod.",true)}
- finally{btn.disabled=false;btn.textContent="✨ AI heti menü készítése"}
+  save();status(`Elkészült a menü. Az árkatalógus a mai napon elérhető ${shopping.length} kiválasztott tételből épült.`);
+ }catch(e){save();status(e.message,true)}
+ finally{btn.disabled=false;btn.textContent="AI heti menü készítése"}
 };
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("menu").classList.toggle("hidden",b.dataset.tab!=="menu");document.getElementById("shop").classList.toggle("hidden",b.dataset.tab!=="shop");document.getElementById("prices").classList.toggle("hidden",b.dataset.tab!=="prices")});
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("menu").classList.toggle("hidden",b.dataset.tab!=="menu");document.getElementById("shop").classList.toggle("hidden",b.dataset.tab!=="shop")});
 document.getElementById("save").onclick=()=>{save();status("Mentve ezen a készüléken.")};
-renderPrices();
 const old=JSON.parse(localStorage.getItem("lidl-ai-data")||"null");if(old){if(old.settings)Object.entries(old.settings).forEach(([k,v])=>{const el=document.getElementById(k);if(el)el.value=v});plan=old.plan||[];shopping=old.shopping||[];render()}
-if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js");
 </script></body></html>
