@@ -17,22 +17,44 @@
  <div id="status" class="status">Az AI-menügeneráláshoz a Netlify szerveren be kell állítani az OpenAI API-kulcsot.</div>
  <p class="hint">A generálás AI-hívást használ, amelynek lehet API-költsége. A Lidl árai csak becslések, nem élő bolti árak.</p>
 </div>
-<div class="tabs"><button class="active" data-tab="menu">Heti menü</button><button data-tab="shop">Bevásárlólista</button></div>
+<div class="tabs"><button class="active" data-tab="menu">Heti menü</button><button data-tab="shop">Bevásárlólista</button><button data-tab="prices">Lidl árak</button></div>
 <section id="menu"><div class="card"><b>Még nincs heti menü.</b><p class="hint">Állítsd be a keretet, majd válaszd az AI heti menü készítése gombot.</p></div></section>
 <section id="shop" class="hidden"><div class="card">A bevásárlólista a menü elkészítése után jelenik meg.</div></section>
+<section id="prices" class="hidden"><div class="card"><h3 style="margin-top:0">Gyomaendrődi Lidl – árfigyelő</h3><p class="hint">Az alábbi ellenőrzött tételek a 2026.12.17–12.23. közötti országos akciós újság nyilvános kivonatából származnak. Nem garantált, hogy minden termék minden üzletben készleten van. Lidl Plus-kedvezményeket nem számolunk.</p><div id="priceMeta" class="status"></div><div id="priceList"></div><p class="hint">A nem akciós termékeknél az AI becsült árat ad. A teljes, élő normál bolti árlista nem érhető el nyilvánosan. Az árakat vásárlás előtt ellenőrizd az üzletben.</p><p class="hint">Forrás: <a href="https://akciokozpont.hu/lidl-akcios-ujsag-2026-51-het/" target="_blank" rel="noopener">51. heti Lidl akciós újság (2026.12.17–12.23.)</a></p></div></section>
 <div class="card"><button class="secondary" id="save" style="width:100%">Menü és pipák mentése</button><p class="hint">A menü, a pipák és a beállítások ezen a készüléken tárolódnak.</p></div>
 </main>
 <script>
+const priceCatalog = [
+ {name:"Friss csirkecomb",price:649,unit:"Ft/kg",valid:"2026.12.17–12.23.",kind:"Akciós ár",note:"Lidl Plus nélkül",source:"Akciós újság"},
+ {name:"Sertéskaraj, csont nélkül",price:1119,unit:"Ft/kg",valid:"2026.12.17–12.23.",kind:"Akciós ár",note:"Lidl Plus nélkül",source:"Akciós újság"},
+ {name:"Dulano füstölt sertéscombszeletek (200 g)",price:699,unit:"Ft/csomag",valid:"2026.12.17–12.23.",kind:"Akciós ár",note:"Lidl Plus nélkül",source:"Akciós újság"},
+ {name:"Chef Select leveles tészta (4 × 125 g)",price:359,unit:"Ft/csomag",valid:"2026.12.17–12.23.",kind:"Akciós ár",note:"Lidl Plus nélkül",source:"Akciós újság"},
+ {name:"Bejgli (300 g)",price:499,unit:"Ft/db",valid:"2026.12.17–12.23.",kind:"Akciós ár",note:"Lidl Plus nélkül",source:"Akciós újság"},
+ {name:"Mandarin",price:499,unit:"Ft/kg",valid:"2026.12.17–12.20.",kind:"Akciós ár",note:"Lidl Plus nélkül",source:"Akciós újság"},
+ {name:"Datolyaparadicsom (500 g)",price:599,unit:"Ft/csomag",valid:"2026.12.17–12.20.",kind:"Akciós ár",note:"Lidl Plus nélkül",source:"Akciós újság"},
+ {name:"Bio citrom (750 g)",price:699,unit:"Ft/csomag",valid:"2026.12.17–12.20.",kind:"Akciós ár",note:"Lidl Plus nélkül",source:"Akciós újság"},
+ {name:"Vörös káposzta",price:219,unit:"Ft/kg",valid:"2026.12.17–12.20.",kind:"Akciós ár",note:"Lidl Plus nélkül",source:"Akciós újság"},
+ {name:"Pikok füstölt, főtt sertéssonka (100 g)",price:389,unit:"Ft/csomag",valid:"2026.12.17–12.23.",kind:"Akciós ár",note:"Lidl Plus nélkül",source:"Akciós újság"}
+];
 let plan=[], shopping=[];
 const fmt=n=>Math.round(Number(n)||0).toLocaleString("hu-HU")+" Ft";
 const status=(msg,err=false)=>{const e=document.getElementById("status");e.textContent=msg;e.className="status"+(err?" error":"")};
 function settings(){return {budget:document.getElementById("budget").value,people:document.getElementById("people").value,days:document.getElementById("days").value,mealsPerDay:document.getElementById("mealsPerDay").value,pref:document.getElementById("pref").value,priority:document.getElementById("priority").value,avoid:document.getElementById("avoid").value}}
 function save(){localStorage.setItem("lidl-ai-data",JSON.stringify({plan,shopping,settings:settings()}))}
+function renderPrices(){
+ const meta=document.getElementById("priceMeta");
+ meta.textContent="Utolsó adatfrissítés: 2026. december 17. · Érvényesség: termékenként feltüntetve · Hely: Gyomaendrőd (országos Lidl-ajánlatok)";
+ document.getElementById("priceList").innerHTML=priceCatalog.map(x=>`<div class="ingredient"><span><b>${esc(x.name)}</b><br><small>${esc(x.kind)} · ${esc(x.valid)} · ${esc(x.note)}</small></span><b class="price">${fmt(x.price)}<br><small>${esc(x.unit)}</small></b></div>`).join("");
+}
+function priceMatch(item){
+ const n=String(item.name||"").toLocaleLowerCase("hu-HU");
+ return priceCatalog.find(x=>n.includes(x.name.toLocaleLowerCase("hu-HU"))||x.name.toLocaleLowerCase("hu-HU").includes(n));
+}
 function render(){
  const total=shopping.reduce((s,x)=>s+(+x.price||0),0), budget=+document.getElementById("budget").value||25000;
  document.getElementById("budgetLabel").textContent=fmt(budget);document.getElementById("costLabel").textContent=fmt(total);
  document.getElementById("menu").innerHTML=plan.length?plan.map(d=>`<div class="day"><h3>${esc(d.day)}</h3>${d.meals.map(m=>`<div class="meal"><b>${esc(m.type)}</b><strong>${esc(m.name)}</strong><div class="recipeNote">${esc(m.description||"")}</div><div class="recipeNote">Elkészítés: ${esc(m.instructions||"")}</div></div>`).join("")}</div>`).join(""):'<div class="card">Még nincs heti menü.</div>';
- document.getElementById("shop").innerHTML=shopping.length?`<div class="card"><div class="stats"><div><small>Lista becsült értéke</small><h2>${fmt(total)}</h2></div><div><small>Heti keret</small><h2>${fmt(budget)}</h2></div></div><div class="bar"><span style="width:${Math.min(100,total/budget*100)}%"></span></div><p class="hint">${total>budget?"A becslés meghaladja a keretet; módosíts a menün vagy a kereten.":"A becslés a megadott kereten belül van."}</p></div>`+shopping.map((x,i)=>`<div class="ingredient"><input type="checkbox" ${x.checked?"checked":""} data-i="${i}"><span>${esc(x.name)} <small>(${esc(x.quantity||"")})</small></span><b class="price">${fmt(x.price)}</b></div>`).join(""):'<div class="card">A bevásárlólista a menü elkészítése után jelenik meg.</div>';
+ document.getElementById("shop").innerHTML=shopping.length?`<div class="card"><div class="stats"><div><small>Lista becsült értéke</small><h2>${fmt(total)}</h2></div><div><small>Heti keret</small><h2>${fmt(budget)}</h2></div></div><div class="bar"><span style="width:${Math.min(100,total/budget*100)}%"></span></div><p class="hint">${total>budget?"A becslés meghaladja a keretet; módosíts a menün vagy a kereten.":"A becslés a megadott kereten belül van."}</p></div>`+shopping.map((x,i)=>`<div class="ingredient"><input type="checkbox" ${x.checked?"checked":""} data-i="${i}"><span>${esc(x.name)} <small>(${esc(x.quantity||"")})</small></span><b class="price">${fmt(x.price)}<br><small>${priceMatch(x)?"Újságár · "+esc(priceMatch(x).valid):"AI-becslés"}</small></b></div>`).join(""):'<div class="card">A bevásárlólista a menü elkészítése után jelenik meg.</div>';
  document.querySelectorAll("#shop input").forEach(cb=>cb.onchange=()=>{shopping[+cb.dataset.i].checked=cb.checked;save()});
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -60,8 +82,9 @@ document.getElementById("generate").onclick=async()=>{
  }catch(e){save();render();status(e.message+" A már elkészült napok megmaradtak. A gombbal újra próbálhatod.",true)}
  finally{btn.disabled=false;btn.textContent="✨ AI heti menü készítése"}
 };
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("menu").classList.toggle("hidden",b.dataset.tab!=="menu");document.getElementById("shop").classList.toggle("hidden",b.dataset.tab!=="shop")});
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("menu").classList.toggle("hidden",b.dataset.tab!=="menu");document.getElementById("shop").classList.toggle("hidden",b.dataset.tab!=="shop");document.getElementById("prices").classList.toggle("hidden",b.dataset.tab!=="prices")});
 document.getElementById("save").onclick=()=>{save();status("Mentve ezen a készüléken.")};
+renderPrices();
 const old=JSON.parse(localStorage.getItem("lidl-ai-data")||"null");if(old){if(old.settings)Object.entries(old.settings).forEach(([k,v])=>{const el=document.getElementById(k);if(el)el.value=v});plan=old.plan||[];shopping=old.shopping||[];render()}
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js");
 </script></body></html>
