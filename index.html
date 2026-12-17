@@ -37,12 +37,27 @@ function render(){
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 document.getElementById("generate").onclick=async()=>{
- const btn=document.getElementById("generate");btn.disabled=true;btn.textContent="⏳ Menü készül…";status("Az AI összeállítja a 7 napos menüt és a bevásárlólistát. Ez eltarthat néhány másodpercig.");
+ const btn=document.getElementById("generate"), cfg=settings(), days=Math.max(1,Math.min(7,Number(cfg.days)||7));
+ const dayNames=["Hétfő","Kedd","Szerda","Csütörtök","Péntek","Szombat","Vasárnap"];
+ btn.disabled=true;plan=[];shopping=[];render();
  try{
-  const res=await fetch("/.netlify/functions/generate-menu",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(settings())});
-  const data=await res.json();if(!res.ok)throw new Error(data.error||"A generálás nem sikerült.");
-  plan=data.plan;shopping=data.shopping.map(x=>({...x,checked:false}));save();render();status("Elkészült az új AI-menü és a bevásárlólista.");
- }catch(e){status(e.message+" Ellenőrizd a Netlify környezeti változóját: OPENAI_API_KEY, majd telepítsd újra az oldalt.",true)}
+  for(let i=0;i<days;i++){
+   btn.textContent=`⏳ ${i+1}/${days}. nap készül…`;
+   status(`A heti menü készül: ${i+1}/${days}. nap. Kérlek, hagyd nyitva az oldalt.`);
+   const daily={...cfg,budget:Math.round((Number(cfg.budget)||25000)/days),days:1,dayName:dayNames[i]};
+   const res=await fetch("/.netlify/functions/generate-menu",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(daily)});
+   const data=await res.json();if(!res.ok)throw new Error(data.error||`${i+1}. nap generálása nem sikerült.`);
+   plan.push(...data.plan);
+   for(const item of data.shopping||[]){
+    const key=String(item.name||"").trim().toLocaleLowerCase("hu-HU");
+    const existing=shopping.find(x=>String(x.name||"").trim().toLocaleLowerCase("hu-HU")===key);
+    if(existing){existing.quantity=[existing.quantity,item.quantity].filter(Boolean).join(" + ");existing.price=(Number(existing.price)||0)+(Number(item.price)||0);}
+    else shopping.push({...item,checked:false});
+   }
+   render();
+  }
+  save();render();status(`Elkészült a teljes ${days} napos AI-menü és a bevásárlólista.`);
+ }catch(e){save();render();status(e.message+" A már elkészült napok megmaradtak. A gombbal újra próbálhatod.",true)}
  finally{btn.disabled=false;btn.textContent="✨ AI heti menü készítése"}
 };
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("menu").classList.toggle("hidden",b.dataset.tab!=="menu");document.getElementById("shop").classList.toggle("hidden",b.dataset.tab!=="shop")});
