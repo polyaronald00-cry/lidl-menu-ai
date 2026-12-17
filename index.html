@@ -2,7 +2,7 @@
 <html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#176b3a"><title>Lidl Menütervező AI</title>
 <style>
-:root{--g:#176b3a;--bg:#f4f7f4;--ink:#17231b;--muted:#66736a;--line:#e2e9e3}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui}header{background:var(--g);color:#fff;padding:22px 18px;border-radius:0 0 22px 22px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;font-size:13px;opacity:.85}main{max-width:720px;margin:auto;padding:14px 14px 42px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.muted,small{color:var(--muted)}label{display:block;font-size:13px;color:var(--muted);margin:8px 0 5px}input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}button{border:0;border-radius:11px;padding:12px 14px;font:600 14px system-ui;cursor:pointer}.primary{background:var(--g);color:white}.secondary{background:white;border:1px solid var(--g);color:var(--g)}.tabs{display:flex;gap:8px;margin:14px 0}.tabs button{flex:1;background:#fff;border:1px solid var(--line)}.tabs button.active{background:var(--g);color:#fff}.day{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin:9px 0}.day h3{margin:0 0 8px}.meal{padding:8px 0;border-top:1px solid var(--line);font-size:14px}.meal b{color:var(--g);display:block;font-size:12px;margin-bottom:3px}.ingredient{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line)}.ingredient input{width:19px;height:19px;accent-color:var(--g)}.ingredient span{flex:1}.price{font-variant-numeric:tabular-nums;font-weight:650}.bar{height:8px;border-radius:9px;background:#e8eee9;overflow:hidden}.bar>span{display:block;height:100%;background:#279455;width:0}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}.hint{font-size:12px;line-height:1.45;color:var(--muted)}.hidden{display:none!important}.status{font-size:13px;padding:10px;border-radius:10px;background:#eef5ef;margin-top:10px}.error{background:#fff0ee;color:#8b2c20}.recipeNote{color:var(--muted);font-size:13px}
+:root{--g:#176b3a;--bg:#f4f7f4;--ink:#17231b;--muted:#66736a;--line:#e2e9e3}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui}header{background:var(--g);color:#fff;padding:22px 18px;border-radius:0 0 22px 22px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;font-size:13px;opacity:.85}main{max-width:720px;margin:auto;padding:14px 14px 42px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.muted,small{color:var(--muted)}label{display:block;font-size:13px;color:var(--muted);margin:8px 0 5px}input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}button{border:0;border-radius:11px;padding:12px 14px;font:600 14px system-ui;cursor:pointer}.primary{background:var(--g);color:white}.secondary{background:white;border:1px solid var(--g);color:var(--g)}button:disabled{opacity:.55;cursor:wait}.tabs{display:flex;gap:8px;margin:14px 0}.tabs button{flex:1;background:#fff;border:1px solid var(--line)}.tabs button.active{background:var(--g);color:#fff}.day{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin:9px 0}.day h3{margin:0 0 8px}.meal{padding:8px 0;border-top:1px solid var(--line);font-size:14px}.meal b{color:var(--g);display:block;font-size:12px;margin-bottom:3px}.ingredient{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line)}.ingredient input{width:19px;height:19px;accent-color:var(--g)}.ingredient span{flex:1}.price{font-variant-numeric:tabular-nums;font-weight:650}.bar{height:9px;border-radius:9px;background:#e8eee9;overflow:hidden;margin-top:8px}.bar>span{display:block;height:100%;width:0;transition:width .2s}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}.hint{font-size:12px;line-height:1.45;color:var(--muted)}.hidden{display:none!important}.status{font-size:13px;padding:10px;border-radius:10px;background:#eef5ef;margin-top:10px}.error{background:#fff0ee;color:#8b2c20}.recipeNote{color:var(--muted);font-size:13px}.budget-box{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fff}.budget-box.good{background:#eef8f0;border-color:#b8dfc1}.budget-box.warn{background:#fff8e7;border-color:#f0d48b}.budget-box.over{background:#fff0ee;border-color:#e9b5ae}.budget-title{font-weight:700}.budget-box.good .budget-title{color:#176b3a}.budget-box.warn .budget-title{color:#8a5a00}.budget-box.over .budget-title{color:#a52e22}.budget-actions{margin-top:10px;width:100%}
 </style></head><body>
 <header><h1>Lidl Menütervező AI</h1><p>Heti menü és bevásárlólista · napi Lidl árintervallummal</p></header>
 <main><div class="card">
@@ -26,24 +26,34 @@ const status=(msg,err=false)=>{const e=document.getElementById("status");e.textC
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function settings(){return {budget:document.getElementById("budget").value,people:document.getElementById("people").value,days:document.getElementById("days").value,mealsPerDay:document.getElementById("mealsPerDay").value,pref:document.getElementById("pref").value,priority:document.getElementById("priority").value,avoid:document.getElementById("avoid").value}}
 function save(){localStorage.setItem("lidl-ai-data",JSON.stringify({plan,shopping,settings:settings()}))}
+function totals(){return {min:shopping.reduce((s,x)=>s+(x.priceStatus==="verified"?(+x.priceMin||0):0),0),max:shopping.reduce((s,x)=>s+(x.priceStatus==="verified"?(+x.priceMax||0):0),0)}}
+function budgetPanel(budget,min,max){
+ if(!shopping.length)return "";
+ const ratio=budget>0?max/budget:0;
+ const cls=ratio>1?"over":ratio>=.9?"warn":"good";
+ const heading=cls==="over"?"A becsült felső ár túllépi a keretet.":cls==="warn"?"Figyelem: a menü már közel van a kerethez.":"A becsült felső ár belefér a keretbe.";
+ const detail=cls==="over"?`A felső becslés ${fmt(max-budget)} összeggel meghaladja a heti keretet.`:cls==="warn"?`A keretből a felső becslés alapján ${fmt(Math.max(0,budget-max))} marad.`:"A felső becslés alapján marad tartalék a keretben.";
+ return `<div class="budget-box ${cls}"><div class="budget-title">${heading}</div><div>${detail}</div><div class="bar"><span style="width:${Math.min(100,ratio*100)}%;background:${cls==="over"?"#c43c32":cls==="warn"?"#d49a20":"#279455"}"></span></div><div class="hint">Heti keret: ${fmt(budget)} · Becsült kosár: ${fmt(min)}–${fmt(max)}</div>${cls==="over"?'<button class="secondary budget-actions" id="cheaper">Olcsóbb menü készítése</button>':""}</div>`;
+}
 function render(){
- const min=shopping.reduce((s,x)=>s+(x.priceStatus==="verified"?(+x.priceMin||0):0),0);
- const max=shopping.reduce((s,x)=>s+(x.priceStatus==="verified"?(+x.priceMax||0):0),0);
- const budget=+document.getElementById("budget").value||25000;
+ const {min,max}=totals(),budget=+document.getElementById("budget").value||25000;
  document.getElementById("budgetLabel").textContent=fmt(budget);
  document.getElementById("costLabel").textContent=shopping.length?`${fmt(min)}–${fmt(max)}`:"–";
- document.getElementById("menu").innerHTML=plan.length?plan.map(d=>`<div class="day"><h3>${esc(d.day)}</h3>${(d.meals||[]).map(m=>`<div class="meal"><b>${esc(m.type)}</b><strong>${esc(m.name)}</strong><div class="recipeNote">${esc(m.description||"")}</div><div class="recipeNote">Elkészítés: ${esc(m.instructions||"")}</div><div class="recipeNote"><b>Hozzávalók:</b> ${esc(m.ingredientSummary||"")}</div></div>`).join("")}</div>`).join(""):'<div class="card">Még nincs heti menü.</div>';
- document.getElementById("shop").innerHTML=shopping.length?`<div class="card"><div class="stats"><div><small>Alsó becslés a jelentett minimumokkal</small><h2>${fmt(min)}</h2></div><div><small>Felső becslés a jelentett maximumokkal</small><h2>${fmt(max)}</h2></div></div><p class="hint">A kosár a kiválasztott termékek és mennyiségek alapján számol. A két érték az üzletek közötti árkülönbséget mutatja.</p></div>`+shopping.map((x,i)=>`<div class="ingredient"><input type="checkbox" ${x.checked?"checked":""} data-i="${i}"><span>${esc(x.name)} <small>(${esc(x.quantity||"")})</small></span><b class="price">${fmt(x.priceMin)}–${fmt(x.priceMax)}<br><small>Árnyom / GVH Árfigyelő</small></b></div>`).join(""):'<div class="card">A bevásárlólista a menü elkészítése után jelenik meg.</div>';
+ document.getElementById("menu").innerHTML=budgetPanel(budget,min,max)+(plan.length?plan.map(d=>`<div class="day"><h3>${esc(d.day)}</h3>${(d.meals||[]).map(m=>`<div class="meal"><b>${esc(m.type)}</b><strong>${esc(m.name)}</strong><div class="recipeNote">${esc(m.description||"")}</div><div class="recipeNote">Elkészítés: ${esc(m.instructions||"")}</div><div class="recipeNote"><b>Hozzávalók:</b> ${esc(m.ingredientSummary||"")}</div></div>`).join("")}</div>`).join(""):'<div class="card">Még nincs heti menü.</div>');
+ document.getElementById("shop").innerHTML=shopping.length?budgetPanel(budget,min,max)+`<div class="card"><div class="stats"><div><small>Alsó becslés a jelentett minimumokkal</small><h2>${fmt(min)}</h2></div><div><small>Felső becslés a jelentett maximumokkal</small><h2>${fmt(max)}</h2></div></div><p class="hint">A kosár a kiválasztott termékek és mennyiségek alapján számol. A két érték az üzletek közötti árkülönbséget mutatja.</p></div>`+shopping.map((x,i)=>`<div class="ingredient"><input type="checkbox" ${x.checked?"checked":""} data-i="${i}"><span>${esc(x.name)} <small>(${esc(x.quantity||"")})</small></span><b class="price">${fmt(x.priceMin)}–${fmt(x.priceMax)}<br><small>Árnyom / GVH Árfigyelő</small></b></div>`).join(""):'<div class="card">A bevásárlólista a menü elkészítése után jelenik meg.</div>';
  document.querySelectorAll("#shop input").forEach(cb=>cb.onchange=()=>{shopping[+cb.dataset.i].checked=cb.checked;save()});
+ const cheaper=document.getElementById("cheaper");if(cheaper)cheaper.onclick=()=>generateMenu(true);
 }
-document.getElementById("generate").onclick=async()=>{
+async function generateMenu(forceCheap=false){
  const btn=document.getElementById("generate"),cfg=settings(),days=Math.max(1,Math.min(7,Number(cfg.days)||7));
  const names=["Hétfő","Kedd","Szerda","Csütörtök","Péntek","Szombat","Vasárnap"];
  btn.disabled=true;plan=[];shopping=[];render();
  try{
   for(let i=0;i<days;i++){
-   btn.textContent=`${i+1}/${days}. nap készül…`;status(`Napi Lidl árlista betöltése és ${i+1}/${days}. nap generálása…`);
-   const res=await fetch("/.netlify/functions/generate-menu",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...cfg,budget:Math.round((Number(cfg.budget)||25000)/days),days:1,dayName:names[i]})});
+   btn.textContent=`${i+1}/${days}. nap készül…`;status(`${forceCheap?"Olcsóbb változat: ":""}Napi Lidl árlista betöltése és ${i+1}/${days}. nap generálása…`);
+   const dailyBudget=Math.round((Number(cfg.budget)||25000)/days);
+   const requestCfg={...cfg,budget:forceCheap?Math.round(dailyBudget*.8):dailyBudget,days:1,dayName:names[i],pref:forceCheap?"cheap":cfg.pref,forceCheap};
+   const res=await fetch("/.netlify/functions/generate-menu",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(requestCfg)});
    const data=await res.json();if(!res.ok)throw new Error(data.error||"A menü generálása nem sikerült.");
    plan.push(...data.plan);
    for(const item of data.shopping||[]){
@@ -54,10 +64,14 @@ document.getElementById("generate").onclick=async()=>{
    }
    render();
   }
-  save();status(`Elkészült a menü. Az árkatalógus a mai napon elérhető ${shopping.length} kiválasztott tételből épült.`);
+  save();
+  const {max}=totals(),budget=Number(cfg.budget)||25000;
+  status(forceCheap?(max<=budget?"Elkészült az olcsóbb menü, amelynek felső becslése belefér a keretbe.":"Elkészült az olcsóbb menü, de a becslés még így is meghaladja a keretet."):"Elkészült a menü. Az árkatalógus a mai napon elérhető kiválasztott tételekből épült.");
  }catch(e){save();status(e.message,true)}
  finally{btn.disabled=false;btn.textContent="AI heti menü készítése"}
-};
+}
+document.getElementById("generate").onclick=()=>generateMenu(false);
+document.getElementById("budget").oninput=render;
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("menu").classList.toggle("hidden",b.dataset.tab!=="menu");document.getElementById("shop").classList.toggle("hidden",b.dataset.tab!=="shop")});
 document.getElementById("save").onclick=()=>{save();status("Mentve ezen a készüléken.")};
 const old=JSON.parse(localStorage.getItem("lidl-ai-data")||"null");if(old){if(old.settings)Object.entries(old.settings).forEach(([k,v])=>{const el=document.getElementById(k);if(el)el.value=v});plan=old.plan||[];shopping=old.shopping||[];render()}
