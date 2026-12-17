@@ -66,6 +66,8 @@ export default async (req) => {
     const budget = Math.max(1000, Math.min(300000, Number(body.budget) || 25000));
     const people = Math.max(1, Math.min(12, Number(body.people) || 2));
     const mealsPerDay = Math.max(1, Math.min(5, Number(body.mealsPerDay) || 3));
+    const addSoup = Boolean(body.addSoup);
+    const recentMeals = Array.isArray(body.recentMeals) ? body.recentMeals.map(x => String(x).slice(0,100)).slice(-80) : [];
     const dayName = String(body.dayName || "Hétfő").slice(0,20);
     const csvResponse = await fetch("https://arnyom.hu/letoltes/arak-ma.csv",{headers:{"User-Agent":"LidlMenuPlanner/1.0"}});
     if (!csvResponse.ok) throw new Error(`Az Árnyom napi árlistája nem érhető el (HTTP ${csvResponse.status}).`);
@@ -73,15 +75,24 @@ export default async (req) => {
     const prefs={all:"változatos, vegyes étrend",meat:"többségében húsos ételek",light:"könnyebb, zöldséges ételek",cheap:"kifejezetten pénztárcabarát ételek"};
     const priorities={variety:"változatosság",quick:"gyors elkészíthetőség",leftovers:"alapanyagok újrafelhasználása és maradékmentés"};
     const forceCheap=Boolean(body.forceCheap);
-    const prompt=`Készíts pontosan ${mealsPerDay} étkezést egy napra (${dayName}), ${people} főre.
+    const requestedMeals = mealsPerDay + (addSoup ? 1 : 0);
+    const mealSlots = mealsPerDay === 1 ? "egy főétkezést" : mealsPerDay === 2 ? "egy reggelit és egy ebédet vagy vacsorát" : mealsPerDay === 3 ? "egy reggelit, egy ebédet és egy vacsorát ebben a sorrendben" : `${mealsPerDay} különböző étkezést, a reggeli, ebéd és vacsora jellegét megtartva`;
+    const prompt=`Készíts pontosan ${mealsPerDay} főétkezést egy napra (${dayName}), ${people} főre: ${mealSlots}.
+${addSoup ? "Ezen felül adj hozzá pontosan 1 opcionális levest 'Leves (opcionális)' típussal. A leves nem helyettesítheti a reggelit, ebédet vagy vacsorát." : "Ne adj hozzá levest külön étkezésként."}
 Napi célkeret: ${budget} Ft. A receptek hozzávalóinak becsült összköltségét a katalógus priceMin és priceMax értékeiből számold.
 ${forceCheap?"MOST KIFEJEZETTEN OLCSÓBB MENÜT KELL KÉSZÍTENED: válassz alacsony egységárú alapanyagokat, ismételten felhasználható hozzávalókat, olcsó köreteket és egyszerű fogásokat. A cél, hogy a priceMax alapján számolt összeg is a napi keret alatt maradjon.":""}
-Étrend: ${prefs[body.pref]||prefs.all}. Fő szempont: ${priorities[body.priority]||priorities.variety}. Kerülendő: ${String(body.avoid||"nincs").slice(0,160)}.
+Étrend: ${prefs[body.pref]||prefs.all}. Receptválaszték: ${body.varietyLevel === "classic" ? "közismert, hagyományos, sok helyen készített fogások" : "nagyon változatos, közismert magyar és nemzetközi hétköznapi fogások"}. Fő szempont: ${priorities[body.priority]||priorities.variety}. Kerülendő: ${String(body.avoid||"nincs").slice(0,160)}.
 KÖTELEZŐ:
 - Kizárólag a katalógusban lévő termékek lehetnek hozzávalók; minden hozzávalóhoz catalogId kell.
 - A recept neve/leírása/elkészítése egyezzen a hozzávalókkal. Ne említs olyan alapanyagot vagy fűszert, amely nincs az ingredients tömbben.
 - Minden étkezésnél legyen ingredients tömb; quantity a katalógus unit mezője szerinti kg, l vagy db, ${people} főre összesen.
 - A priceMax * quantity összegek összege lehetőleg ne haladja meg a napi keretet. Ha nem teljesíthető, akkor is a lehető legolcsóbb megoldást válaszd.
+- Reggelihez egyszerű, hétköznapi ételeket válassz: hideg vagy melegszendvics, palacsinta, zabkása, gabonapehely, péksütemény, joghurtos vagy tojásos reggeli. Ne legyen minden nap rántotta.
+- Vacsorához jöhet bundás kenyér, melegszendvics, szendvics, quesadilla, házi pizza, főzelék, saláta, tészta vagy könnyű egytálétel.
+- Ebédhez váltogasd a magyaros, olasz, görög, német, francia, mexikói és más széles körben ismert európai/amerikai házias fogásokat. Példák: rakott burgonya, fasírt, paprikás, pörkölt, lasagne, bolognai, paradicsomos húsgombóc, rakott tészta, gyros, töltött paprika, rizses hús, brassói, milánói makaróni, rakott karfiol.
+- Kerüld az indiai és más erősen fűszeres, kevésbé hétköznapi irányokat; ne használj curry-t, garam masalát vagy hasonló fűszerkeverékeket.
+- Ne ismételd a következő közelmúltbeli fogásokat, és az adott héten belül se legyen két azonos vagy csak alig eltérő recept: ${JSON.stringify(recentMeals)}.
+- A különböző napokon váltogasd a fő alapanyagokat és az elkészítési módokat; ne legyen egymás után csirkés étel, és ne legyen minden reggeli tojásos.
 - Ne készíts külön bevásárlólistát; azt a szerver az ingredients alapján állítja össze.
 - Ha nem tudsz katalógusbeli hozzávalókat rendelni, adj vissza {"error":"..."} választ.
 KATALÓGUS (az árak Ft/kg, Ft/l vagy Ft/db egységárak, ahol rendelkezésre állnak):
@@ -95,7 +106,7 @@ Csak JSON: {"plan":[{"day":"${dayName}","meals":[{"type":"Reggeli","name":"...",
     const output=(result.output||[]).flatMap(x=>x.content||[]).find(x=>x.type==="output_text")?.text||result.output_text;
     if(!output)throw new Error("Az AI üres választ adott.");
     const parsed=JSON.parse(output);if(parsed.error)throw new Error(parsed.error);
-    if(!Array.isArray(parsed.plan)||parsed.plan.length!==1||!Array.isArray(parsed.plan[0].meals)||parsed.plan[0].meals.length!==mealsPerDay)throw new Error("Hiányos menüterv érkezett.");
+    if(!Array.isArray(parsed.plan)||parsed.plan.length!==1||!Array.isArray(parsed.plan[0].meals)||parsed.plan[0].meals.length!==requestedMeals)throw new Error("Hiányos menüterv érkezett.");
     const byId=new Map(catalog.map(p=>[p.id,p])),totals=new Map();
     for(const meal of parsed.plan[0].meals){
       if(!Array.isArray(meal.ingredients)||!meal.ingredients.length)throw new Error(`A(z) "${meal.name}" ételhez nem érkezett ellenőrzött hozzávalólista.`);
