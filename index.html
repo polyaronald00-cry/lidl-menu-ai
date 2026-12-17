@@ -2,7 +2,7 @@
 <html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#176b3a"><title>Lidl Menütervező AI</title>
 <style>
-:root{--g:#176b3a;--bg:#f4f7f4;--ink:#17231b;--muted:#66736a;--line:#e2e9e3}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui}header{background:var(--g);color:#fff;padding:22px 18px;border-radius:0 0 22px 22px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;font-size:13px;opacity:.85}main{max-width:720px;margin:auto;padding:14px 14px 42px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.muted,small{color:var(--muted)}label{display:block;font-size:13px;color:var(--muted);margin:8px 0 5px}input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}button{border:0;border-radius:11px;padding:12px 14px;font:600 14px system-ui;cursor:pointer}.primary{background:var(--g);color:white}.secondary{background:white;border:1px solid var(--g);color:var(--g)}button:disabled{opacity:.55;cursor:wait}.tabs{display:flex;gap:8px;margin:14px 0}.tabs button{flex:1;background:#fff;border:1px solid var(--line)}.tabs button.active{background:var(--g);color:#fff}.day{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin:9px 0}.day h3{margin:0 0 8px}.meal{padding:8px 0;border-top:1px solid var(--line);font-size:14px}.meal b{color:var(--g);display:block;font-size:12px;margin-bottom:3px}.ingredient{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line)}.ingredient input{width:19px;height:19px;accent-color:var(--g)}.ingredient span{flex:1}.price{font-variant-numeric:tabular-nums;font-weight:650}.bar{height:9px;border-radius:9px;background:#e8eee9;overflow:hidden;margin-top:8px}.bar>span{display:block;height:100%;width:0;transition:width .2s}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}.hint{font-size:12px;line-height:1.45;color:var(--muted)}.hidden{display:none!important}.status{font-size:13px;padding:10px;border-radius:10px;background:#eef5ef;margin-top:10px}.error{background:#fff0ee;color:#8b2c20}.recipeNote{color:var(--muted);font-size:13px}.budget-box{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fff}.budget-box.good{background:#eef8f0;border-color:#b8dfc1}.budget-box.warn{background:#fff8e7;border-color:#f0d48b}.budget-box.over{background:#fff0ee;border-color:#e9b5ae}.budget-title{font-weight:700}.budget-box.good .budget-title{color:#176b3a}.budget-box.warn .budget-title{color:#8a5a00}.budget-box.over .budget-title{color:#a52e22}.budget-actions{margin-top:10px;width:100%}.shop-category{background:#fff;border:1px solid var(--line);border-radius:13px;margin:9px 0;padding:0 12px}.shop-category summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 0;cursor:pointer}.shop-category summary::-webkit-details-marker{display:none}.shop-category summary:after{content:"▾";color:var(--g);font-size:18px}.shop-category:not([open]) summary:after{content:"▸"}.shop-category summary small{font-weight:500}
+:root{--g:#176b3a;--bg:#f4f7f4;--ink:#17231b;--muted:#66736a;--line:#e2e9e3}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui}header{background:var(--g);color:#fff;padding:22px 18px;border-radius:0 0 22px 22px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;font-size:13px;opacity:.85}main{max-width:720px;margin:auto;padding:14px 14px 42px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.muted,small{color:var(--muted)}label{display:block;font-size:13px;color:var(--muted);margin:8px 0 5px}input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}button{border:0;border-radius:11px;padding:12px 14px;font:600 14px system-ui;cursor:pointer}.primary{background:var(--g);color:white}.secondary{background:white;border:1px solid var(--g);color:var(--g)}button:disabled{opacity:.55;cursor:wait}.tabs{display:flex;gap:8px;margin:14px 0}.tabs button{flex:1;background:#fff;border:1px solid var(--line)}.tabs button.active{background:var(--g);color:#fff}.day{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin:9px 0}.day h3{margin:0 0 8px}.meal{padding:8px 0;border-top:1px solid var(--line);font-size:14px}.meal b{color:var(--g);display:block;font-size:12px;margin-bottom:3px}.ingredient{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line)}.ingredient input{width:19px;height:19px;accent-color:var(--g)}.ingredient span{flex:1}.price{font-variant-numeric:tabular-nums;font-weight:650}.bar{height:9px;border-radius:9px;background:#e8eee9;overflow:hidden;margin-top:8px}.bar>span{display:block;height:100%;width:0;transition:width .2s}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}.hint{font-size:12px;line-height:1.45;color:var(--muted)}.hidden{display:none!important}.status{font-size:13px;padding:10px;border-radius:10px;background:#eef5ef;margin-top:10px}.error{background:#fff0ee;color:#8b2c20}.recipeNote{color:var(--muted);font-size:13px}.budget-box{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fff}.budget-box.good{background:#eef8f0;border-color:#b8dfc1}.budget-box.warn{background:#fff8e7;border-color:#f0d48b}.budget-box.over{background:#fff0ee;border-color:#e9b5ae}.budget-title{font-weight:700}.budget-box.good .budget-title{color:#176b3a}.budget-box.warn .budget-title{color:#8a5a00}.budget-box.over .budget-title{color:#a52e22}.budget-actions{margin-top:10px;width:100%}details.card{padding:12px}details summary{cursor:pointer;padding:3px 0}details[open] summary{margin-bottom:8px}
 </style></head><body>
 <header><h1>Lidl Menütervező AI</h1><p>Heti menü és bevásárlólista · napi Lidl árintervallummal</p></header>
 <main><div class="card">
@@ -10,6 +10,7 @@
 <label for="budget">Heti költségkeret (Ft)</label><input id="budget" type="number" min="5000" step="1000" value="25000">
 <div class="row"><div><label for="people">Hány főre?</label><select id="people"><option value="1">1 fő</option><option value="2" selected>2 fő</option><option value="3">3 fő</option><option value="4">4 fő</option><option value="5">5 fő</option><option value="6">6 fő</option><option value="8">8 fő</option></select></div><div><label for="days">Hány napra?</label><select id="days"><option value="1">1 nap</option><option value="2">2 nap</option><option value="3">3 nap</option><option value="4">4 nap</option><option value="5">5 nap</option><option value="6">6 nap</option><option value="7" selected>7 nap</option></select></div></div>
 <div class="row"><div><label for="mealsPerDay">Étkezések naponta</label><select id="mealsPerDay"><option value="1">1 étkezés</option><option value="2">2 étkezés</option><option value="3" selected>3 étkezés</option><option value="4">4 étkezés</option><option value="5">5 étkezés</option></select></div><div><label for="pref">Ételstílus</label><select id="pref"><option value="all">Változatos</option><option value="meat">Többségében húsos</option><option value="light">Könnyebb, zöldséges</option><option value="cheap">Pénztárcabarát</option></select></div></div>
+<div class="row"><div><label for="soupChoice">Levesválaszték (opcionális)</label><select id="soupChoice"><option value="none" selected>Most ne ajánljon levest</option><option value="one">Heti 1 levesajánlat</option><option value="two">Heti 2 levesajánlat</option></select></div><div><label for="varietyLevel">Receptválaszték</label><select id="varietyLevel"><option value="high" selected>Minél változatosabb</option><option value="classic">Hagyományos, ismert ételek</option></select></div></div>
 <label for="priority">Fő szempont</label><select id="priority"><option value="variety">Változatosság</option><option value="quick">Gyors elkészítés</option><option value="leftovers">Maradékmentés</option></select>
 <label for="avoid">Mit ne tegyen a menübe?</label><input id="avoid" placeholder="pl. gomba, hal, brokkoli">
 <button class="primary" id="generate" style="width:100%;margin-top:13px">AI heti menü készítése</button>
@@ -20,33 +21,24 @@
 <section id="menu"><div class="card">Még nincs heti menü.</div></section><section id="shop" class="hidden"><div class="card">A bevásárlólista a menü elkészítése után jelenik meg.</div></section>
 <div class="card"><button class="secondary" id="save" style="width:100%">Menü és pipák mentése</button></div></main>
 <script>
-let plan=[], shopping=[];
+let plan=[], shopping=[], mealHistory=[];
 const fmt=n=>Math.round(Number(n)||0).toLocaleString("hu-HU")+" Ft";
 const status=(msg,err=false)=>{const e=document.getElementById("status");e.textContent=msg;e.className="status"+(err?" error":"")};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function settings(){return {budget:document.getElementById("budget").value,people:document.getElementById("people").value,days:document.getElementById("days").value,mealsPerDay:document.getElementById("mealsPerDay").value,pref:document.getElementById("pref").value,priority:document.getElementById("priority").value,avoid:document.getElementById("avoid").value}}
-function save(){localStorage.setItem("lidl-ai-data",JSON.stringify({plan,shopping,settings:settings()}))}
+function settings(){return {budget:document.getElementById("budget").value,people:document.getElementById("people").value,days:document.getElementById("days").value,mealsPerDay:document.getElementById("mealsPerDay").value,pref:document.getElementById("pref").value,priority:document.getElementById("priority").value,soupChoice:document.getElementById("soupChoice").value,varietyLevel:document.getElementById("varietyLevel").value,avoid:document.getElementById("avoid").value}}
+function save(){localStorage.setItem("lidl-ai-data",JSON.stringify({plan,shopping,settings:settings(),mealHistory}))}
+function categoryOf(name){
+ const n=String(name||"").toLocaleLowerCase("hu-HU");
+ if(/csirke|pulyka|sert|marha|darált hús|sonka|kolbász|virsli|szalámi|hal|tonhal|bacon|hús/.test(n))return "Húsok, halak, felvágottak";
+ if(/tej|sajt|trappista|mozzarella|joghurt|tejföl|tejszín|vaj|túró|tojás/.test(n))return "Tejtermékek és tojás";
+ if(/alma|körte|banán|narancs|citrom|paradicsom|paprika|uborka|burgonya|krumpli|hagyma|fokhagyma|répa|sárgarépa|saláta|káposzta|gomba|zöldség|gyümölcs/.test(n))return "Zöldségek és gyümölcsök";
+ if(/kenyér|zsemle|kifli|toast|pék|liszt|péksütemény|tortilla/.test(n))return "Pékáruk és lisztes termékek";
+ if(/tészta|spagetti|rizs|zabpehely|dara|kuszkusz|bulgur/.test(n))return "Tészta, rizs és gabonafélék";
+ if(/konzerv|bab|lencse|borsó|kukorica|paradicsompüré|lekvár|cukor|só|bors|olaj|ecet|fűszer|szósz|mustár|majonéz/.test(n))return "Konzervek, szárazáruk és ízesítők";
+ if(/víz|üdítő|gyümölcslé|kávé|tea/.test(n))return "Italok";
+ return "Egyéb termékek";
+}
 function totals(){return {min:shopping.reduce((s,x)=>s+(x.priceStatus==="verified"?(+x.priceMin||0):0),0),max:shopping.reduce((s,x)=>s+(x.priceStatus==="verified"?(+x.priceMax||0):0),0)}}
-function categoryFor(name){
- const n=String(name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
- const rules=[
-  ["Húsok, halak, felvágottak",/csirke|pulyka|sertes|marha|hus|sonka|kolbasz|virsli|szalonna|hal|tonhal|lazac|daralt/],
-  ["Tejtermékek és tojás",/tej|sajt|trappista|mozzarella|joghurt|tejfol|tejszin|vaj|turo|kefir|tojas/],
-  ["Zöldségek és gyümölcsök",/burgonya|krumpli|hagyma|fokhagyma|paradicsom|paprika|uborka|repa|sargarepa|karfiol|brokkoli|kaposzta|salata|alma|banan|narancs|citrom|gyumolcs|zoldseg|gomba/],
-  ["Pékáruk",/kenyer|zsemle|kifli|pek|bagett|toast|kalacs|pita|tortilla/],
-  ["Tészta, rizs és gabonafélék",/teszta|spagetti|makaroni|rizs|zab|liszt|kuszkusz|bulgur|gabon|pehely/],
-  ["Konzervek és szárazáruk",/konzerv|bab|lencse|csicseriborso|kukorica|paradicsom pure|passata|lekvar|befott|cukor|so$|bors|liszt/],
-  ["Olajok, szószok és fűszerek",/olaj|ecet|majonez|ketchup|mustar|szosz|fuszer|paprika orlemeny/],
-  ["Italok",/viz|udito|gyumolcsle|le|kave|tea|kakao/],
-  ["Háztartás és egyéb",/.*/]
- ];
- return rules.find(([_,rx])=>rx.test(n))[0];
-}
-function groupedShoppingHTML(){
- const groups=new Map();
- shopping.forEach((item,i)=>{const category=categoryFor(item.name);if(!groups.has(category))groups.set(category,[]);groups.get(category).push({item,i})});
- return [...groups.entries()].map(([category,items])=>`<details class="shop-category" open><summary><strong>${esc(category)}</strong><small>${items.filter(x=>x.item.checked).length}/${items.length} kipipálva</small></summary>${items.map(({item:x,i})=>`<div class="ingredient"><input type="checkbox" ${x.checked?"checked":""} data-i="${i}"><span>${esc(x.name)} <small>(${esc(x.quantity||"")})</small></span><b class="price">${fmt(x.priceMin)}–${fmt(x.priceMax)}<br><small>Árnyom / GVH Árfigyelő</small></b></div>`).join("")}</details>`).join("");
-}
 function budgetPanel(budget,min,max){
  if(!shopping.length)return "";
  const ratio=budget>0?max/budget:0;
@@ -60,8 +52,8 @@ function render(){
  document.getElementById("budgetLabel").textContent=fmt(budget);
  document.getElementById("costLabel").textContent=shopping.length?`${fmt(min)}–${fmt(max)}`:"–";
  document.getElementById("menu").innerHTML=budgetPanel(budget,min,max)+(plan.length?plan.map(d=>`<div class="day"><h3>${esc(d.day)}</h3>${(d.meals||[]).map(m=>`<div class="meal"><b>${esc(m.type)}</b><strong>${esc(m.name)}</strong><div class="recipeNote">${esc(m.description||"")}</div><div class="recipeNote">Elkészítés: ${esc(m.instructions||"")}</div><div class="recipeNote"><b>Hozzávalók:</b> ${esc(m.ingredientSummary||"")}</div></div>`).join("")}</div>`).join(""):'<div class="card">Még nincs heti menü.</div>');
- document.getElementById("shop").innerHTML=shopping.length?budgetPanel(budget,min,max)+`<div class="card"><div class="stats"><div><small>Alsó becslés a jelentett minimumokkal</small><h2>${fmt(min)}</h2></div><div><small>Felső becslés a jelentett maximumokkal</small><h2>${fmt(max)}</h2></div></div><p class="hint">A kosár a kiválasztott termékek és mennyiségek alapján számol. A két érték az üzletek közötti árkülönbséget mutatja.</p></div>`+groupedShoppingHTML():'<div class="card">A bevásárlólista a menü elkészítése után jelenik meg.</div>';
- document.querySelectorAll("#shop input").forEach(cb=>cb.onchange=()=>{shopping[+cb.dataset.i].checked=cb.checked;save();render()});
+ document.getElementById("shop").innerHTML=shopping.length?budgetPanel(budget,min,max)+`<div class="card"><div class="stats"><div><small>Alsó becslés a jelentett minimumokkal</small><h2>${fmt(min)}</h2></div><div><small>Felső becslés a jelentett maximumokkal</small><h2>${fmt(max)}</h2></div></div><p class="hint">A kosár a kiválasztott termékek és mennyiségek alapján számol. A két érték az üzletek közötti árkülönbséget mutatja.</p></div>`+Object.entries(shopping.reduce((groups,item,i)=>{const key=categoryOf(item.name);(groups[key]||(groups[key]=[])).push({...item,_i:i});return groups},{})).map(([cat,items])=>`<details class="card" open><summary><strong>${esc(cat)}</strong> <small>(${items.length} tétel)</small></summary>${items.map(x=>`<div class="ingredient"><input type="checkbox" ${x.checked?"checked":""} data-i="${x._i}"><span>${esc(x.name)} <small>(${esc(x.quantity||"")})</small></span><b class="price">${fmt(x.priceMin)}–${fmt(x.priceMax)}<br><small>Árnyom / GVH Árfigyelő</small></b></div>`).join("")}</details>`).join(""):'<div class="card">A bevásárlólista a menü elkészítése után jelenik meg.</div>';
+ document.querySelectorAll("#shop input").forEach(cb=>cb.onchange=()=>{shopping[+cb.dataset.i].checked=cb.checked;save()});
  const cheaper=document.getElementById("cheaper");if(cheaper)cheaper.onclick=()=>generateMenu(true);
 }
 async function generateMenu(forceCheap=false){
@@ -72,7 +64,9 @@ async function generateMenu(forceCheap=false){
   for(let i=0;i<days;i++){
    btn.textContent=`${i+1}/${days}. nap készül…`;status(`${forceCheap?"Olcsóbb változat: ":""}Napi Lidl árlista betöltése és ${i+1}/${days}. nap generálása…`);
    const dailyBudget=Math.round((Number(cfg.budget)||25000)/days);
-   const requestCfg={...cfg,budget:forceCheap?Math.round(dailyBudget*.8):dailyBudget,days:1,dayName:names[i],pref:forceCheap?"cheap":cfg.pref,forceCheap};
+   const recentMeals=[...mealHistory,...plan.flatMap(d=>(d.meals||[]).map(m=>m.name))].slice(-80);
+   const soupDay = cfg.soupChoice === "one" ? i === Math.floor(days/2) : cfg.soupChoice === "two" ? (i === Math.floor(days/3) || i === Math.floor(2*days/3)) : false;
+   const requestCfg={...cfg,budget:forceCheap?Math.round(dailyBudget*.8):dailyBudget,days:1,dayName:names[i],pref:forceCheap?"cheap":cfg.pref,forceCheap,recentMeals,addSoup:soupDay};
    const res=await fetch("/.netlify/functions/generate-menu",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(requestCfg)});
    const data=await res.json();if(!res.ok)throw new Error(data.error||"A menü generálása nem sikerült.");
    plan.push(...data.plan);
@@ -84,6 +78,7 @@ async function generateMenu(forceCheap=false){
    }
    render();
   }
+  mealHistory=[...mealHistory,...plan.flatMap(d=>(d.meals||[]).map(m=>m.name))].slice(-80);
   save();
   const {max}=totals(),budget=Number(cfg.budget)||25000;
   status(forceCheap?(max<=budget?"Elkészült az olcsóbb menü, amelynek felső becslése belefér a keretbe.":"Elkészült az olcsóbb menü, de a becslés még így is meghaladja a keretet."):"Elkészült a menü. Az árkatalógus a mai napon elérhető kiválasztott tételekből épült.");
@@ -94,5 +89,5 @@ document.getElementById("generate").onclick=()=>generateMenu(false);
 document.getElementById("budget").oninput=render;
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("menu").classList.toggle("hidden",b.dataset.tab!=="menu");document.getElementById("shop").classList.toggle("hidden",b.dataset.tab!=="shop")});
 document.getElementById("save").onclick=()=>{save();status("Mentve ezen a készüléken.")};
-const old=JSON.parse(localStorage.getItem("lidl-ai-data")||"null");if(old){if(old.settings)Object.entries(old.settings).forEach(([k,v])=>{const el=document.getElementById(k);if(el)el.value=v});plan=old.plan||[];shopping=old.shopping||[];render()}
+const old=JSON.parse(localStorage.getItem("lidl-ai-data")||"null");if(old){if(old.settings)Object.entries(old.settings).forEach(([k,v])=>{const el=document.getElementById(k);if(el)el.value=v});plan=old.plan||[];shopping=old.shopping||[];mealHistory=old.mealHistory||((old.plan||[]).flatMap(d=>(d.meals||[]).map(m=>m.name)));render()}
 </script></body></html>
