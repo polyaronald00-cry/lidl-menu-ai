@@ -40,6 +40,39 @@ section{scroll-margin-bottom:110px}
   .card{padding:12px}
 }
 
+
+
+/* Kiemelt heti keret és árintervallum kártyák */
+.stats{align-items:stretch;gap:10px}
+.stats>div{
+  min-width:0;
+  min-height:112px;
+  padding:15px 14px;
+  border:1px solid transparent;
+  border-radius:18px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.stats>div:first-child{
+  background:#eaf6ed;
+  border-color:#c8e5cf;
+}
+.stats>div:last-child{
+  background:#fff1e3;
+  border-color:#f5d2ad;
+}
+.stats>div:first-child small{color:#39744a;font-weight:650}
+.stats>div:last-child small{color:#a85a12;font-weight:650}
+.stats>div:first-child h2{color:#176b3a}
+.stats>div:last-child h2{color:#b85b0a;font-size:clamp(17px,4.2vw,24px);overflow-wrap:normal;word-break:normal}
+@media(max-width:440px){
+  .stats{grid-template-columns:1fr 1fr}
+  .stats>div{padding:13px 11px;min-height:108px}
+  .stats>div:first-child h2{font-size:clamp(19px,5vw,25px)}
+  .stats>div:last-child h2{font-size:clamp(16px,4vw,20px);line-height:1.25}
+}
+
 </style></head><body>
 <header class="brand-header"><img class="brand-logo" src="/icon-512.png" alt="Szütyő logó"><div><h1>Szütyő</h1><p>Okos menütervező a mindennapokra</p></div></header>
 <main><div class="card">
