@@ -1,4 +1,3 @@
-
 // Cloudflare Pages Function – Szütyő menütervező
 
 function norm(s) {
@@ -310,4 +309,4 @@ Csak JSON:
 
     return Response.json({ error: message }, { status: 500 });
   }
-}
+  }
