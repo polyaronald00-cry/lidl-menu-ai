@@ -14,6 +14,69 @@
 .brand-logo{width:64px;height:64px;object-fit:cover;border-radius:15px;background:#fff8ed;flex:none}
 .brand-header h1{margin:0;font-size:25px;line-height:1.15}
 .brand-header p{margin:4px 0 0;font-size:13px;opacity:.9}
+
+/* Szütyő – letisztult mobilos felület */
+:root{
+ --g:#176b3a;--bg:#f6f7f2;--ink:#202820;--muted:#758078;--line:#e6e9e1;
+ --orange:#ff7900;--soft:#fff4e8;--shadow:0 8px 24px rgba(30,55,35,.055)
+}
+body{background:linear-gradient(180deg,#fff8ef 0,#f6f7f2 250px);font-size:15px;line-height:1.45}
+.brand-header{padding:22px 20px 24px;min-height:118px;gap:15px;background:linear-gradient(125deg,#ff8a13,#ff7100);box-shadow:0 5px 18px rgba(190,95,0,.13)}
+.brand-logo{width:72px;height:72px;border:3px solid rgba(255,255,255,.8);box-shadow:0 4px 12px rgba(90,45,0,.12)}
+.brand-header h1{font-size:27px;letter-spacing:-.7px;font-weight:800}
+.brand-header p{font-size:13px;color:#422b16;font-weight:500}
+main{max-width:680px;padding:18px 14px 48px}
+main>.card:first-child{padding:18px 16px 20px;border:1px solid #ece8df;box-shadow:var(--shadow);border-radius:23px}
+.card{background:#fff;border:1px solid #e9ece5;border-radius:19px;padding:16px;margin:12px 0;box-shadow:0 3px 14px rgba(30,55,35,.035)}
+.stats{gap:12px;margin-bottom:12px}
+.stats>div{background:linear-gradient(145deg,#fff8ef,#fff);border:1px solid #f3e7d8;border-radius:16px;padding:13px;min-width:0}
+.stats small{font-size:12px;font-weight:650;letter-spacing:.15px}
+.stats h2{font-size:clamp(20px,5vw,27px);line-height:1.2;margin:9px 0 1px;letter-spacing:-.6px;overflow-wrap:anywhere}
+label{font-size:12px;font-weight:650;letter-spacing:.1px;margin:13px 0 6px}
+input,select{min-height:48px;padding:11px 13px;border:1px solid #e1e6de;border-radius:13px;background:#fcfdfb;font-size:15px;box-shadow:inset 0 1px 2px rgba(30,55,35,.025)}
+input:focus,select:focus{outline:3px solid rgba(255,121,0,.14);border-color:#ff9b40;background:white}
+.row{gap:10px}
+.row>*{min-width:0}
+button{min-height:45px;border-radius:13px;font-size:14px;transition:transform .12s,filter .12s}
+button:active{transform:scale(.985)}
+.primary{background:linear-gradient(135deg,#197443,#125b34);box-shadow:0 5px 12px rgba(23,107,58,.15)}
+.secondary{border:1px solid #d5e5d8;background:#f8fcf8}
+details.card{padding:0;overflow:hidden}
+details.card>summary{list-style:none;padding:16px;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:750}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary:after{content:"＋";color:var(--g);font-size:19px;font-weight:500}
+details.card[open]>summary:after{content:"−"}
+details.card[open]>summary{border-bottom:1px solid var(--line);background:#fbfcf9}
+details.card> :not(summary){margin-left:16px;margin-right:16px}
+details.card> :last-child{margin-bottom:16px}
+#recipePicker{background:linear-gradient(145deg,#fff,#fffaf4);border-color:#f0e2d2}
+#recipePicker>summary{color:#3c2b1c}
+#generate{min-height:54px;margin-top:16px!important;font-size:15px;letter-spacing:.1px}
+#status{border-radius:13px;line-height:1.5}
+.hint{font-size:12px;line-height:1.55}
+.tabs{position:sticky;bottom:8px;z-index:5;padding:5px;background:rgba(246,247,242,.92);backdrop-filter:blur(12px);border:1px solid #e5e9e1;border-radius:16px;box-shadow:0 5px 18px rgba(25,45,30,.1)}
+.tabs button{min-height:43px;border-radius:11px;font-size:13px;font-weight:700}
+.tabs button.active{background:var(--g);box-shadow:0 3px 9px rgba(23,107,58,.18)}
+.day{border-radius:17px;padding:15px;box-shadow:0 3px 12px rgba(30,55,35,.035)}
+.day h3{font-size:17px}
+.meal{padding:11px 0;font-size:14px}
+.ingredient{padding:11px 2px}
+.budget-box{border-radius:15px}
+@media(min-width:560px){
+ main>.card:first-child{padding:22px}
+ .stats>div{padding:16px}
+}
+@media(max-width:390px){
+ main{padding-left:10px;padding-right:10px}
+ .brand-header{padding-left:15px;padding-right:15px}
+ .brand-logo{width:62px;height:62px}
+ .row{gap:7px}
+ .row input,.row select{font-size:14px;padding-left:9px;padding-right:9px}
+ .stats{gap:7px}
+ .stats>div{padding:10px}
+ .stats h2{font-size:20px}
+}
+
 </style></head><body>
 <header class="brand-header"><img class="brand-logo" src="/icon-512.png" alt="Szütyő logó"><div><h1>Szütyő</h1><p>Okos menütervező a mindennapokra</p></div></header>
 <main><div class="card">
