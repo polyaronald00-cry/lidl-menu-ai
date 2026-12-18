@@ -35,6 +35,24 @@
 <div id="status" class="status">Az árak naponta frissülő Árnyom/GVH Árfigyelő adatokból töltődnek be.</div>
 <p class="hint">A számítás a Lidl-lánc jelentett legalacsonyabb és legmagasabb bolti árai közötti intervallumot mutatja. Nem garantálja a gyomaendrődi üzlet konkrét polcárát vagy készletét.</p>
 </div>
+
+<details class="card" id="householdPanel">
+<summary><strong>Háztartás – készlet, lejárat és kedvencek</strong></summary>
+<p class="hint">A készlet ezen a telefonon tárolódik. Vásárlás után add hozzá a termékeket, felhasználáskor csökkentsd a mennyiséget.</p>
+<div class="row"><div><label for="stockName">Alapanyag</label><input id="stockName" placeholder="pl. étolaj"></div><div><label for="stockQty">Mennyiség</label><input id="stockQty" placeholder="pl. 1 liter"></div></div>
+<div class="row"><div><label for="stockExpiry">Lejárat (opcionális)</label><input id="stockExpiry" type="date"></div><div style="display:flex;align-items:end"><button class="primary" id="stockAdd" style="width:100%">Készlethez adás</button></div></div>
+<div id="stockList" class="hint">Még nincs felvitt készlet.</div>
+<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+<strong>Maradékmentő – mi van otthon?</strong>
+<p class="hint">A felvitt alapanyagok alapján ötleteket kereshetsz a 190 ételes választékban.</p>
+<div id="leftoverIdeas" class="hint">Adj hozzá néhány alapanyagot a készlethez.</div>
+<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+<strong>Kedvencek és értékelések</strong>
+<div id="favoriteList" class="hint">A menüben értékeld az ételeket.</div>
+<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+<strong>Heti költségnapló</strong>
+<div id="spendHistory" class="hint">A menük generálása után itt jelennek meg az elmentett becslések.</div>
+</details>
 <div class="tabs"><button class="active" data-tab="menu">Heti menü</button><button data-tab="shop">Bevásárlólista</button></div>
 <section id="menu"><div class="card">Még nincs heti menü.</div></section><section id="shop" class="hidden"><div class="card">A bevásárlólista a menü elkészítése után jelenik meg.</div></section>
 <div class="card"><button class="secondary" id="save" style="width:100%">Menü és pipák mentése</button></div></main>
@@ -47,11 +65,29 @@ for (const [key, items] of Object.entries(RECIPE_CHOICES)) {
 }
 
 let plan=[], shopping=[], mealHistory=[];
+let household={stock:[],ratings:{},spending:[]};
 const fmt=n=>Math.round(Number(n)||0).toLocaleString("hu-HU")+" Ft";
 const status=(msg,err=false)=>{const e=document.getElementById("status");e.textContent=msg;e.className="status"+(err?" error":"")};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function settings(){return {budget:document.getElementById("budget").value,people:document.getElementById("people").value,days:document.getElementById("days").value,mealsPerDay:document.getElementById("mealsPerDay").value,pref:document.getElementById("pref").value,priority:document.getElementById("priority").value,soupChoice:document.getElementById("soupChoice").value,varietyLevel:document.getElementById("varietyLevel").value,avoid:document.getElementById("avoid").value}}
-function save(){localStorage.setItem("lidl-ai-data",JSON.stringify({plan,shopping,settings:settings(),mealHistory}))}
+function save(){localStorage.setItem("lidl-ai-data",JSON.stringify({plan,shopping,settings:settings(),mealHistory,household}))}
+function saveHousehold(){save();renderHousehold()}
+function renderHousehold(){
+ const stock=document.getElementById("stockList"), ideas=document.getElementById("leftoverIdeas"), fav=document.getElementById("favoriteList"), spend=document.getElementById("spendHistory");
+ if(!stock)return;
+ stock.innerHTML=household.stock.length?household.stock.map((x,i)=>`<div class="ingredient"><span><b>${esc(x.name)}</b> · ${esc(x.qty)} ${x.expiry?`<small>· lejár: ${esc(x.expiry)}</small>`:""}</span><button class="secondary" data-stock-use="${i}">Felhasználtam</button><button class="secondary" data-stock-del="${i}">Törlés</button></div>`).join(""):"Még nincs felvitt készlet.";
+ const soon=household.stock.filter(x=>x.expiry && (new Date(x.expiry+"T23:59:59")-Date.now())<5*86400000);
+ if(soon.length) stock.innerHTML+=`<p class="status error">Hamarosan lejár: ${soon.map(x=>esc(x.name)).join(", ")}</p>`;
+ const names=household.stock.map(x=>x.name.toLocaleLowerCase("hu-HU"));
+ const matches=Object.values(RECIPE_CHOICES).flat().filter(n=>names.some(k=>k.length>2 && n.toLocaleLowerCase("hu-HU").includes(k))).slice(0,12);
+ ideas.textContent=matches.length?matches.join(" · "):"A jelenlegi készlet nevei alapján nincs biztos étel-egyezés. Bővítsd a készletet, vagy keress az ételválasztóban.";
+ const rated=Object.entries(household.ratings).filter(([k,v])=>v>=4).map(([k,v])=>`${k} (${v}/5)`);
+ fav.textContent=rated.length?rated.join(" · "):"Még nincs 4–5 csillagos kedvenc.";
+ spend.innerHTML=household.spending.length?household.spending.slice(-8).reverse().map(x=>`<div>${esc(x.date)} · ${fmt(x.min)}–${fmt(x.max)}</div>`).join(""):"Még nincs elmentett heti becslés.";
+ document.querySelectorAll("[data-stock-use]").forEach(b=>b.onclick=()=>{const i=+b.dataset.stockUse;const x=household.stock[i];const q=prompt("Mennyi maradt? (0 = elfogyott)",x.qty);if(q===null)return;if(!q||q==="0")household.stock.splice(i,1);else x.qty=q;saveHousehold()});
+ document.querySelectorAll("[data-stock-del]").forEach(b=>b.onclick=()=>{household.stock.splice(+b.dataset.stockDel,1);saveHousehold()});
+ document.querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>{household.ratings[b.dataset.rate]=+b.dataset.score;saveHousehold()});
+}
 function categoryOf(name){
  const n=String(name||"").toLocaleLowerCase("hu-HU");
  if(/csirke|pulyka|sert|marha|darált hús|sonka|kolbász|virsli|szalámi|hal|tonhal|bacon|hús/.test(n))return "Húsok, halak, felvágottak";
@@ -76,10 +112,11 @@ function render(){
  const {min,max}=totals(),budget=+document.getElementById("budget").value||25000;
  document.getElementById("budgetLabel").textContent=fmt(budget);
  document.getElementById("costLabel").textContent=shopping.length?`${fmt(min)}–${fmt(max)}`:"–";
- document.getElementById("menu").innerHTML=budgetPanel(budget,min,max)+(plan.length?plan.map(d=>`<div class="day"><h3>${esc(d.day)}</h3>${(d.meals||[]).map(m=>`<div class="meal"><b>${esc(m.type)}</b><strong>${esc(m.name)}</strong><div class="recipeNote">${esc(m.description||"")}</div><div class="recipeNote">Elkészítés: ${esc(m.instructions||"")}</div><div class="recipeNote"><b>Hozzávalók:</b> ${esc(m.ingredientSummary||"")}</div></div>`).join("")}</div>`).join(""):'<div class="card">Még nincs heti menü.</div>');
+ document.getElementById("menu").innerHTML=budgetPanel(budget,min,max)+(plan.length?plan.map(d=>`<div class="day"><h3>${esc(d.day)}</h3>${(d.meals||[]).map(m=>`<div class="meal"><b>${esc(m.type)}</b><strong>${esc(m.name)}</strong><div class="recipeNote">${esc(m.description||"")}</div><div class="recipeNote">Elkészítés: ${esc(m.instructions||"")}</div><div class="recipeNote"><b>Hozzávalók:</b> ${esc(m.ingredientSummary||"")}</div><div class="recipeNote">Értékelés: ${[1,2,3,4,5].map(n=>`<button class="secondary" data-rate="${esc(m.name)}" data-score="${n}" style="padding:5px 8px">${n}★</button>`).join(" ")}</div></div>`).join("")}</div>`).join(""):'<div class="card">Még nincs heti menü.</div>');
  document.getElementById("shop").innerHTML=shopping.length?budgetPanel(budget,min,max)+`<div class="card"><div class="stats"><div><small>Alsó becslés a jelentett minimumokkal</small><h2>${fmt(min)}</h2></div><div><small>Felső becslés a jelentett maximumokkal</small><h2>${fmt(max)}</h2></div></div><p class="hint">A kosár a kiválasztott termékek és mennyiségek alapján számol. A két érték az üzletek közötti árkülönbséget mutatja.</p></div>`+Object.entries(shopping.reduce((groups,item,i)=>{const key=categoryOf(item.name);(groups[key]||(groups[key]=[])).push({...item,_i:i});return groups},{})).map(([cat,items])=>`<details class="card" open><summary><strong>${esc(cat)}</strong> <small>(${items.length} tétel)</small></summary>${items.map(x=>`<div class="ingredient"><input type="checkbox" ${x.checked?"checked":""} data-i="${x._i}"><span>${esc(x.name)} <small>(${esc(x.quantity||"")})</small></span><b class="price">${fmt(x.priceMin)}–${fmt(x.priceMax)}<br><small>Árnyom / GVH Árfigyelő</small></b></div>`).join("")}</details>`).join(""):'<div class="card">A bevásárlólista a menü elkészítése után jelenik meg.</div>';
  document.querySelectorAll("#shop input").forEach(cb=>cb.onchange=()=>{shopping[+cb.dataset.i].checked=cb.checked;save()});
  const cheaper=document.getElementById("cheaper");if(cheaper)cheaper.onclick=()=>generateMenu(true);
+ renderHousehold();
 }
 async function generateMenu(forceCheap=false){
  const btn=document.getElementById("generate"),cfg=settings(),days=Math.max(1,Math.min(7,Number(cfg.days)||7));
@@ -109,16 +146,19 @@ async function generateMenu(forceCheap=false){
    render();
   }
   mealHistory=[...mealHistory,...plan.flatMap(d=>(d.meals||[]).map(m=>m.name))].slice(-80);
+  const spendTotals=totals();household.spending.push({date:new Date().toLocaleDateString("hu-HU"),min:spendTotals.min,max:spendTotals.max});household.spending=household.spending.slice(-52);
   save();
   const {max}=totals(),budget=Number(cfg.budget)||25000;
   status(forceCheap?(max<=budget?"Elkészült az olcsóbb menü, amelynek felső becslése belefér a keretbe.":"Elkészült az olcsóbb menü, de a becslés még így is meghaladja a keretet."):"Elkészült a menü. Az árkatalógus a mai napon elérhető kiválasztott tételekből épült.");
  }catch(e){save();status(e.message,true)}
  finally{btn.disabled=false;btn.textContent="AI heti menü készítése"}
 }
+document.getElementById("stockAdd").onclick=()=>{const name=document.getElementById("stockName").value.trim(),qty=document.getElementById("stockQty").value.trim(),expiry=document.getElementById("stockExpiry").value;if(!name||!qty){status("Add meg az alapanyagot és a mennyiséget.",true);return;}const old=household.stock.find(x=>x.name.toLocaleLowerCase("hu-HU")===name.toLocaleLowerCase("hu-HU"));if(old){old.qty=old.qty+" + "+qty;if(expiry)old.expiry=expiry;}else household.stock.push({name,qty,expiry});document.getElementById("stockName").value="";document.getElementById("stockQty").value="";document.getElementById("stockExpiry").value="";saveHousehold();};
 document.getElementById("generate").onclick=()=>generateMenu(false);
 document.getElementById("budget").oninput=render;
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("menu").classList.toggle("hidden",b.dataset.tab!=="menu");document.getElementById("shop").classList.toggle("hidden",b.dataset.tab!=="shop")});
 document.getElementById("save").onclick=()=>{save();status("Mentve ezen a készüléken.")};
-const old=JSON.parse(localStorage.getItem("lidl-ai-data")||"null");if(old){if(old.settings)Object.entries(old.settings).forEach(([k,v])=>{const el=document.getElementById(k);if(el)el.value=v});plan=old.plan||[];shopping=old.shopping||[];mealHistory=old.mealHistory||((old.plan||[]).flatMap(d=>(d.meals||[]).map(m=>m.name)));render()}
+const old=JSON.parse(localStorage.getItem("lidl-ai-data")||"null");if(old){if(old.settings)Object.entries(old.settings).forEach(([k,v])=>{const el=document.getElementById(k);if(el)el.value=v});plan=old.plan||[];shopping=old.shopping||[];mealHistory=old.mealHistory||((old.plan||[]).flatMap(d=>(d.meals||[]).map(m=>m.name)));household=old.household||household;render()}
+renderHousehold();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}
 </script></body></html>
