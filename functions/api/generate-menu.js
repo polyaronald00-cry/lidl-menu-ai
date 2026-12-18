@@ -309,4 +309,4 @@ Csak JSON:
 
     return Response.json({ error: message }, { status: 500 });
   }
-  }
+      }
