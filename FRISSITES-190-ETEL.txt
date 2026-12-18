@@ -1,0 +1,12 @@
+SZÜTYŐ – 190 ÉTELES VÁLASZTÉK FRISSÍTÉS
+
+A Reggeli / Ebéd / Vacsora választóban 50/70/70 étel szerepel.
+Választás után az AI a kiválasztott étel pontos nevét használja, a recept hozzávalóit pedig a Lidl árkatalógushoz rendeli, így azokból készül a bevásárlólista.
+
+Cloudflare Pages:
+- index.html a projekt gyökerébe
+- functions/api/generate-menu.js a functions/api/ mappába
+- a többi PWA fájl maradjon a gyökérben
+- OPENAI_API_KEY Secret változatlanul szükséges
+
+A frissítés nem tartalmaz még automatikus otthoni készletlevonást; az külön következő fejlesztés.
